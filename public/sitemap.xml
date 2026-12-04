@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url>
+<loc>https://os-bereg-baltic-property.onrender.com</loc>
+<changefreq>monthly</changefreq>
+<priority>1</priority>
+</url>
+<url>
+<loc>https://os-bereg-baltic-property.onrender.com/privacy</loc>
+<changefreq>yearly</changefreq>
+<priority>0.3</priority>
+</url>
+<url>
+<loc>https://os-bereg-baltic-property.onrender.com/consent</loc>
+<changefreq>yearly</changefreq>
+<priority>0.3</priority>
+</url>
+</urlset>

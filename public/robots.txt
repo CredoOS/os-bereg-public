@@ -1,0 +1,5 @@
+User-Agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://os-bereg-baltic-property.onrender.com/sitemap.xml
