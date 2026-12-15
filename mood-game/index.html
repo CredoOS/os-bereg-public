@@ -1,0 +1,44 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#201b38"><title>Кот и плохой день</title><style>
+*{box-sizing:border-box}body{margin:0;background:#201b38;color:#fff4db;font:1rem/1.48 system-ui,sans-serif;min-height:100svh;display:grid;place-items:center;padding:20px 16px}.page{width:min(100%,520px);border:1px solid #62547e;border-radius:26px;padding:clamp(16px,5vw,32px);background:#302747;box-shadow:0 12px 40px #100d25}.label{letter-spacing:.14em;font-size:.79rem;color:#ffcba7;text-transform:uppercase;margin:0}h1{font:700 clamp(2.1rem,9vw,3.8rem)/.97 Georgia,serif;letter-spacing:-.05em;margin:.27em 0 .25em}p{margin:.65em 0}svg{display:block;width:100%;height:auto;border-radius:17px;margin:14px 0;background:#211c3b}button{font:inherit;font-weight:720;min-height:48px;color:#271a2d;background:#ffc58c;border:0;border-radius:10px;padding:.65rem .8rem;cursor:pointer}button:focus-visible,summary:focus-visible,h2:focus-visible{outline:3px solid #ffd386;outline-offset:3px}button:hover{background:#ffdfb4}.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.choices button{padding:.5rem .3rem}.choices button:disabled{opacity:.55;cursor:default}.note{min-height:3em;color:#ffddbd}.letter{background:#ffebca;color:#36213b;border:2px solid #eeb88f;border-radius:15px;padding:20px;margin-top:12px}.letter h2{font:700 2rem/.98 Georgia,serif;margin:0 0 .6em}.letter p{margin:0 0 .7em}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.sign{font-family:Georgia,serif;font-style:italic}.count{color:#ffcca7;font-size:.9rem}.lamp{opacity:.22;transition:opacity .35s}.lamp.on{opacity:1}.cat{transform-box:fill-box;transform-origin:center bottom}.cat.hop{animation:hop .36s ease-out}@keyframes hop{50%{transform:translateY(-13px) rotate(4deg)}}[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"></head><body><main class="page"><p class="label">Маленькая игра на вечер</p><h1>Кот и плохой день</h1>
+<p id="intro">Рыжий кот спрятал письмо и забыл куда. Загляни в три укрытия. Спешить некуда.</p>
+<svg viewBox="0 0 400 205" aria-hidden="true"><rect width="400" height="205" fill="#211c3b"/><circle cx="322" cy="48" r="30" fill="#ab82ad"/><circle cx="333" cy="38" r="29" fill="#211c3b"/><g fill="#f3c198"><circle cx="64" cy="37" r="2"/><circle cx="117" cy="24" r="3"/><circle cx="272" cy="53" r="2"/><circle cx="253" cy="24" r="1.5"/><circle cx="352" cy="77" r="2"/></g><path fill="#433758" d="M0 148Q64 103 113 145T241 135T400 130V205H0Z"/><path fill="#64495e" d="M0 160Q80 136 153 164T294 165T400 158V205H0Z"/><ellipse cx="198" cy="181" rx="117" ry="15" fill="#352644"/>
+<g class="lamp" id="lamp0"><circle cx="75" cy="126" r="18" fill="#ffb57d"/><path d="M67 125h16v16H67z" fill="#fff1bc"/><path d="M65 143h20m-17-20 7-7 7 7" stroke="#57344d" stroke-width="3" fill="none"/></g>
+<g class="lamp" id="lamp1"><circle cx="316" cy="132" r="18" fill="#ffb57d"/><path d="M308 131h16v16h-16z" fill="#fff1bc"/><path d="M306 149h20m-17-20 7-7 7 7" stroke="#57344d" stroke-width="3" fill="none"/></g>
+<g class="lamp" id="lamp2"><circle cx="242" cy="50" r="15" fill="#fece93"/><circle cx="242" cy="50" r="7" fill="#fff4cc"/></g>
+<g class="cat" id="cat"><path d="M246 171q41-10 33-35-5-12-17-5" fill="none" stroke="#f59d61" stroke-width="17" stroke-linecap="round"/><ellipse cx="208" cy="147" rx="37" ry="34" fill="#ed9762"/><path d="M160 112l-6-44 34 19 29-1 27-22 1 43q9 28-14 40-28 15-61 0-19-9-10-35z" fill="#f7ad70"/><path d="m158 78 18 12-15 12m76-27-15 14 16 11" fill="#d77d78"/><path d="M197 90l5 11 5-11" stroke="#d67b53" stroke-width="4" fill="none"/><ellipse cx="201" cy="132" rx="22" ry="14" fill="#ffddaa"/><path d="M176 116q6-7 12 0m26 0q6-7 12 0" fill="none" stroke="#49283a" stroke-width="3.5" stroke-linecap="round"/><path d="M197 124h8l-4 5z" fill="#733d50"/><path d="M193 134q7 6 8-5 2 11 9 5" stroke="#733d50" stroke-width="1.7" fill="none"/><path d="M173 146q35 13 61 0l-2 12q-19 9-30 6l-6 15-12-3 3-17-13-3z" fill="#ce485f"/><ellipse cx="222" cy="174" rx="14" ry="7" fill="#ffba7d"/></g></svg>
+<div id="play"><p class="count" id="count">Найдено: 0 из 3</p><div class="choices"><button data-pick="0">Тапок</button><button data-pick="1">Коробка</button><button data-pick="2">Плед</button></div><p class="note" id="note" role="status">Кот уверяет, что всё под контролем.</p><button id="open" hidden>Открыть письмо</button></div>
+<section class="letter" id="letter" hidden><h2 id="letterTitle" tabindex="-1">На всякий случай</h2><div id="messageText"></div><div class="actions"><button id="reset">Сыграть ещё раз</button></div></section>
+</main><script>
+"use strict";
+const by=id=>document.getElementById(id);
+const buttons=[...document.querySelectorAll("[data-pick]")];
+const lines=["В тапке записка: «Сегодня можно сделать меньше. Тапок разрешил».","В коробке сидел кот. Теперь там сидит только его чувство собственного достоинства.","Под пледом конверт. Кот, конечно, знал. Просто проверял тебя."];
+let found=new Set();
+for(const b of buttons)b.addEventListener("click",()=>{
+ const i=Number(b.dataset.pick); if(found.has(i))return;
+ found.add(i); b.disabled=true; by("lamp"+i).classList.add("on");
+ by("count").textContent="Найдено: "+found.size+" из 3";
+ by("note").textContent=lines[i]+(found.size===3?" Письмо твоё.":"");
+ const cat=by("cat");cat.classList.remove("hop");cat.getBoundingClientRect();cat.classList.add("hop");
+ if(found.size===3){by("open").hidden=false;by("open").focus();}
+ else buttons.find(x=>!x.disabled).focus({preventScroll:true});
+});
+
+const decode=v=>Uint8Array.from(atob(v), c=>c.charCodeAt(0));
+by("open").onclick=async()=>{
+  if(by("open").disabled)return;
+  by("open").disabled=true;
+  try {
+    const hex=location.hash.slice(1);
+    if(!/^[a-f0-9]{64}$/.test(hex))throw Error("key");
+    const key=await crypto.subtle.importKey("raw",Uint8Array.from(hex.match(/../g),v=>parseInt(v,16)),{name:"AES-GCM"},false,["decrypt"]);
+    const raw=await crypto.subtle.decrypt({name:"AES-GCM",iv:decode("+By4r/bDEVOxmtju")},key,decode("2SpjuLjKl/ppwzg/WN1AMNTQGJZo/WD8+lTiWQFAGGsappTcWiQC+dvGzIXwD1+8UPgDCctX37yZ/VSfA/yUruF/4gNejA1DsLtk+ccftaVEnRgGnmAGKabbds6D17IgxcuTPuUUXsCs+zxeSM9pFSRXxWgRu5N7dO1W+ugQ6c2ilthxdambM+8xSyN+b4pv3OXE0wd371/EfkN0h6TGMPjgB2mBiLrNIXsd9wQUoULKn1nuffoH/uGQsGU+C4tBYZXLfBozl5uwHdm0W609N2jF0TMfieqmKHSqvoJt3Au6A/0+0/SX4sQVe5bBe9ZxP1tO/NIA5j6MYRoHsF3yq98OoKdo+xgPJFCDXr9Cp94X4Jk5MEf0Yl2dGMXTEKPsLuCt060ikH1w2zCBAM/7qVwcf2qLt1R6xfcJOLYkHehLSqNfMAclaZf27Lef7l0gTcVe3LMsqkHCDPq5vrufXtu9kZuy73IJi/ATilYnlIPSjlA/s1L3EUcazw72v9Q6vIMYjOS6NPLPsH/0dTjd3+NewCnM0NNQTO+V8jOhohR/zwteG8BHJr8RmXACzbd9SRDXc933Ddondz/AwrXp2SLjVZ447zYZfeq3B3/HyWW9ReIqynJYY9+4NN9zsmxO+a+XiH8vMawo8uJEjYUDt34pqEefz4Hd3bq1qfByBExTx8TriFeeEhHqa4JfKi+pam9mGygKbuLzNzZLhSMVKYp9iI2XRB7X5DmaOcNOgtyl32qihLBUQaQLUMrmpWPi+405tsdYuA=="));
+    const lines=JSON.parse(new TextDecoder().decode(raw));
+    by("messageText").replaceChildren(...lines.map((s,i)=>{const p=document.createElement("p");if(i===lines.length-1)p.className="sign";p.textContent=s;return p;}));
+    by("play").hidden=true;by("intro").hidden=true;by("letter").hidden=false;by("letterTitle").focus();
+  } catch {by("note").textContent="Для письма нужна полная ссылка. Попроси прислать её ещё раз.";}
+  finally {by("open").disabled=false;}
+};
+by("reset").onclick=()=>{found.clear();buttons.forEach((b,i)=>{b.disabled=false;by("lamp"+i).classList.remove("on");});by("count").textContent="Найдено: 0 из 3";by("note").textContent="Кот уверяет, что всё под контролем.";by("open").hidden=true;by("letter").hidden=true;by("intro").hidden=false;by("play").hidden=false;buttons[0].focus();};
+</script></body></html>
