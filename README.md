@@ -1,2 +1,1 @@
-# os-bereg-public
-Compiled public pages and assets for os-bereg-baltic-property.onrender.com
+Public BodyMind Ritual V3 static demonstration. This branch contains only the client-facing site assets. Publish the extracted public directory only. Archive SHA256: 60bef7a51f642761f89164064fd26ad2a37484084aa1fc9b7c2d194f5d45813d.

@@ -1,1 +1,0 @@
-function e(e,t={}){try{window.dataLayer?.push({event:e,...t})}catch{}}export{e as t};
