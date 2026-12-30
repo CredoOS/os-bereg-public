@@ -1,0 +1,45 @@
+const fs=require('fs'),c=require('crypto'),e=process.env,read=f=>fs.readFileSync(f,'utf8')
+function open(b){
+ b=Buffer.from(b,'base64')
+ let a=c.createDecipheriv('aes-256-gcm',Buffer.from(e.KEY,'hex'),b.subarray(0,12))
+ a.setAuthTag(b.subarray(-16))
+ return Buffer.concat([a.update(b.subarray(12,-16)),a.final()])
+}
+const pkg=JSON.parse(open(read('game.bin'))),music=open(read('partaa')+read('partab'))
+const db=e.REDIS?new (require('ioredis'))(e.REDIS,{maxRetriesPerRequest:1,connectTimeout:4000}):null
+db?.on('error',()=>console.error('cache unavailable'))
+let memory={},paths={'/':['text/html; charset=utf-8',read('index.html')],'/sw.js':['text/javascript',read('sw.js')],'/song':['audio/mpeg',music],'/cover':['image/webp',Buffer.from(pkg.pic,'base64')],'/icon.png':['image/png',Buffer.from(pkg.icon,'base64')],'/app.webmanifest':['application/manifest+json',JSON.stringify({name:'Не вслух.',short_name:'Не вслух',display:'standalone',start_url:'/',scope:'/',theme_color:'#120e14',background_color:'#120e14',icons:[{src:'/icon.png',sizes:'512x512',type:'image/png'}]})]}
+for(let [f,font,weight] of [['c','cormorant-garamond',500],['m','manrope',500]])for(let lang of ['latin','cyrillic'])paths['/'+f+lang]=['font/woff2',fs.readFileSync('node_modules/@fontsource/'+font+'/files/'+font+'-'+lang+'-'+weight+'-normal.woff2')]
+let limits=new Map()
+setInterval(()=>limits.clear(),60000)
+require('http').createServer(async(req,res)=>{
+res.setHeader('Cache-Control','no-store');res.setHeader('X-Robots-Tag','noindex');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY')
+const send=(d,s=200,m='application/json')=>{res.writeHead(s,{'Content-Type':m});res.end(m==='application/json'?JSON.stringify(d):d)}
+try{
+let url=req.url.split('?')[0],asset=paths[url]
+if(Array.isArray(asset))return send(asset[1],200,asset[0])
+if(req.method!=='POST'||!['/start','/finish'].includes(url))return send({},404)
+let i=[e.A,e.B].indexOf(req.headers.authorization)
+if(i<0||!req.headers.authorization)return send({},403)
+let body=''
+req.setEncoding('utf8')
+for await (let p of req){body+=p;if(body.length>65000)return send({},413)}
+let data=JSON.parse(body)
+if(url==='/start'){
+ if(i&&data.code!==e.CODE){
+ let n=(limits.get(i)||0)+1;limits.set(i,n);return send({},n>20?429:403)}
+ if(limits.get(i)>20)return send({},429)
+ return send({i,story:pkg.story,app:pkg.app})}
+let x=data.answers
+if(!Array.isArray(x)||x.length!==57||!x.every(a=>typeof a==='string'&&a.length<=600))return send({},400)
+const seal=x=>{let iv=c.randomBytes(12),a=c.createCipheriv('aes-256-gcm',Buffer.from(e.KEY,'hex'),iv);return Buffer.concat([iv,a.update(JSON.stringify(x)),a.final(),a.getAuthTag()]).toString('base64')}
+let key='v1.'+i,peer='v1.'+(1-i)
+if(db)await db.set(key,seal(x),'EX',259200,'NX')
+else memory[key]??=seal(x)
+let both=db?await db.mget(key,peer):[memory[key],memory[peer]]
+if(!both[0]||!both[1])return send({wait:true})
+let [a,b]=both.map(y=>JSON.parse(open(y)))
+let out=a.map((ans,k)=>!ans||!b[k]?null:k>=44&&k<=47?ans==='Да'&&b[k]==='Да'?['Да','Да']:null:[ans,b[k]])
+send({out})
+}catch{send({},503)}
+}).listen(e.PORT||3336,'0.0.0.0')
