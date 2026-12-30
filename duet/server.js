@@ -26,7 +26,7 @@ q:['play','show'].includes(r.t)?r.extra||r.deck[r.n]:null,extra:!!r.extra,used:p
 a:r.t==='show'?r.a:r.a.map((x,j)=>i===j?x:x!==null),guess:r.guess,g:r.t==='show'?r.g:r.g[i],em:r.em,h:r.t==='done'?r.h:null})
 })
 }
-function attach(r,p,w){if(p.w)p.w.close();p.w=w;w.r=r;w.p=p;if(p.code)send(w,{id:r.id,token:p.token,code:p.code});sync(r)}
+function attach(r,p,w){if(p.w)p.w.close(4001);p.w=w;w.r=r;w.p=p;if(p.code)send(w,{id:r.id,token:p.token,code:p.code});sync(r)}
 const ws=new WebSocketServer({server,maxPayload:2048,verifyClient:({origin,req})=>origin==='https://'+req.headers.host||origin==='http://localhost:'+server.address().port})
 ws.on('connection',w=>{
 w.alive=true;w.on('pong',()=>w.alive=true);w.on('error',()=>{})
@@ -46,7 +46,7 @@ if(typeof x!='string'||!x.trim())return fail(w)
 p={token:key(),name:x.trim().slice(0,20)}
 if(k==='new'&&rooms.size<500){
 let sets=bank.map(shuffle)
-r={id:key(),p:[p,null],wait:new Map(),time:Date.now(),deck:sets.flatMap(a=>a.slice(0,6)),alt:sets[2].slice(6,12),n:0,h:[],v:0}
+r={a:[null,null],g:[null,null],id:key(),p:[p,null],wait:new Map(),time:Date.now(),deck:sets.flatMap(a=>a.slice(0,6)),alt:sets[2].slice(6,12),n:0,h:[],v:0}
 phase(r,'lobby');rooms.set(r.id,r)
 }else if(k==='join'&&r&&!r.ok&&r.wait.size<12){
 do{p.code=String(randomInt(100000,1000000))}while(r.wait.has(p.code))
