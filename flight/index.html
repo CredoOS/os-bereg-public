@@ -1,0 +1,79 @@
+<!doctype html><html lang="ru"><meta charset=utf-8><title>Не вслух.</title>
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=theme-color content="#160f16"><meta name=apple-mobile-web-app-capable content=yes><link rel=apple-touch-icon href="/icon.png"><link rel=manifest href="/app.webmanifest">
+<style>
+@font-face{font-family:C;src:url(/ccyrillic);unicode-range:U+0400-052F}
+@font-face{font-family:C;src:url(/clatin)}
+@font-face{font-family:M;src:url(/mcyrillic);unicode-range:U+0400-052F}
+@font-face{font-family:M;src:url(/mlatin)}
+*{box-sizing:border-box}body{margin:0;color:#fff4ea;background:#110d13;font:15px/1.53 M,sans-serif;--t:#efbc91;--wash:#36101a}
+#scene,#scene:after{position:fixed;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(180deg,#100b1259,#170f1800 24%,#170f18bb 52%,#120c12 81%),url(/cover) center 38%/cover}
+#scene:after{content:'';background:linear-gradient(160deg,transparent 0%,var(--wash) 69%,#120c12 100%),#0a080fbb;opacity:0;transition:opacity .24s}
+body.inside #scene:after{opacity:.96}body.dawn #scene{background:radial-gradient(ellipse at 68% 28%,#ffd1a5 0,#e39571 7%,#805068 23%,#302234 41%,#110e18 76%)}body.dawn #scene:after{opacity:.37}
+#frame{max-width:530px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 23px calc(17px + env(safe-area-inset-bottom));display:flex;flex-direction:column;min-height:100svh}
+header,footer,.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header{height:44px}header b{font:26px C;letter-spacing:-1px}i{color:var(--t)}button,input,textarea{font:inherit;color:inherit;outline-offset:3px}
+button{border:none;background:none;cursor:pointer;touch-action:manipulation;padding:11px 0}button:active{transform:scale(.98)}button:disabled{opacity:.45}
+#sound{border:1px solid #fff4ea55;border-radius:32px;width:50px;height:40px;display:flex;justify-content:center;align-items:center;gap:3px;background:#1f131d80}
+#sound span{width:2px;height:6px;background:#fff2dc;border-radius:2px}#sound span:nth-child(2n){height:13px}#sound span:nth-child(3){height:19px}#sound.play span{animation:beat .8s infinite alternate}#sound.play span:nth-child(2n){animation-delay:-.5s}
+@keyframes beat{to{transform:scaleY(.25)}}main{flex:1;display:flex;flex-direction:column;justify-content:center}main.low{justify-content:end;min-height:64svh}
+article{animation:appear .24s both;padding:28px 0 16px}
+@keyframes appear{from{transform:translateY(7px);opacity:.45}}small,.label{color:var(--t);font-size:10px;text-transform:uppercase;letter-spacing:.18em}
+h1,h2,h3{font:normal clamp(35px,8.6vw,46px)/1.04 C;letter-spacing:-.03em;margin:19px 0 24px;text-wrap:pretty}h1{font-size:clamp(72px,18vw,108px);letter-spacing:-.055em;margin:9px 0}h3{font-size:28px}p{color:#eadbd5;white-space:pre-line;overflow-wrap:anywhere}
+.big{font:25px/1.23 C;color:#fff1e0}.muted,footer{font-size:12px;color:#dac6c1}footer{min-height:36px}footer button{padding:10px 0}
+input,textarea,.option,.cta{border:1px solid #f5e1d344;background:#ffffff09;display:block;width:100%;border-radius:19px;padding:14px 17px;margin:9px 0;font-size:16px;line-height:1.35}
+input::placeholder,textarea::placeholder{color:#ccbabe}textarea{resize:vertical;min-height:105px}textarea:focus,input:focus{outline:1px solid var(--t)}
+.cta{border-radius:36px;background:#f6dec5;color:#2b1519;padding:16px;margin:17px 0 4px;font-size:15px}
+.option{text-align:left;font-size:15px}.sel{border-color:var(--t);background:#ffd2a421;color:#ffe0bd}
+.track{height:2px;background:#ffddbe28;margin:14px 0 28px}.track div{height:2px;background:var(--t)}
+details{border-top:1px solid #efdace36;padding:15px 0}summary{cursor:pointer}dialog{border:none;border-radius:25px;background:#291c25;color:#faecdc;padding:22px;width:min(92%,440px)}dialog::backdrop{background:#0b080bd9}
+#msg{color:#ffcca5;font-size:13px}#signal{color:#f3dcc3}
+@media(max-height:700px){h2{font-size:30px}article{padding:14px 0}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<div id=scene></div><div id=frame><header><b>Не вслух<i>.</i></b><button aria-label="Музыка" id=sound><span></span><span></span><span></span><span></span><span></span></button></header>
+<main id=v class=low></main><div role=status id=msg></div>
+<footer><span id=signal>Подготовка к полёту…</span><button id=help>Как играть?</button></footer></div>
+<dialog id=info><h3>Перед вылетом</h3><p>Открой личную ссылку в обычной вкладке Safari или Chrome. Войди и дождись «Готово к полёту». Включи авиарежим и перезагрузи эту вкладку для проверки. Не очищай данные сайта и не меняй браузер.</p><p>Черновики сохраняются на устройстве. После завершения нажми «Запечатать». Когда появится интернет, открой игру снова. Для финала нужны оба игрока.</p><p>Береги ссылку. Ответы хранятся на устройстве и после отправки до 72 часов на сервере. Никому не передавай телефон с открытой игрой.</p><label>Громкость<input id=vol type=range min=0 max=1 step=.05 value=.45></label><button class=cta onclick="info.close()">Понятно</button></dialog>
+<script>
+const $=s=>document.querySelector(s),V=$('#v'),msg=$('#msg'),signal=$('#signal'),info=$('#info'),song=new Audio(),sound=$('#sound'),vol=$('#vol')
+$('#help').onclick=()=>info.showModal()
+song.loop=true;song.volume=.45
+vol.oninput=()=>song.volume=+vol.value
+song.onplaying=()=>sound.classList.add('play');song.onpause=()=>sound.classList.remove('play')
+sound.onclick=()=>song.paused?song.play().catch(()=>msg.textContent='Музыка ещё загружается. Попробуй снова.'):song.pause()
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const btn=(t,k,c='cta')=>'<button class="'+c+'" data-go="'+k+'">'+t+'</button>'
+const render=(html,low=false,dawn=false)=>{V.className=low?'low':'';document.body.className=dawn?'dawn':low?'':'inside';V.innerHTML='<article>'+html+'</article>';msg.textContent='';scrollTo(0,0)}
+let hash=location.hash.slice(1),key='flight-v1',stored,pack,token,ready=false,who,guest,unlocked=false
+try{stored=JSON.parse(localStorage.getItem(key));token=hash||stored?.token||'';guest=token.startsWith('b.');who=token.slice(2);if(stored?.token===token)pack=stored}catch{}
+const post=async(path,data)=>{let r=await fetch('/'+path,{method:'POST',headers:{Authorization:who,'Content-Type':'application/json'},body:JSON.stringify(data)});if(!r.ok)throw Error(r.status);return r.json()}
+async function digest(s){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))).join('-')}
+function status(){signal.textContent=ready&&unlocked?'✓ Готово к полёту':ready?'Загрузка завершена':'Подготовка к полёту…'}
+async function offline(){
+try{
+ await navigator.serviceWorker.register('/sw.js').catch(async()=>{if(!await navigator.serviceWorker.getRegistration())throw Error()})
+ await navigator.serviceWorker.ready
+ let cache=await caches.open('air-v1')
+ for(let url of ['/','/cover','/song','/app.webmanifest','/icon.png','/mcyrillic','/mlatin','/ccyrillic','/clatin'])if(!await cache.match(url))throw Error()
+ song.src=URL.createObjectURL(await (await cache.match('/song')).blob())
+ if(!navigator.serviceWorker.controller)await new Promise(r=>{if(navigator.serviceWorker.controller)r();else navigator.serviceWorker.addEventListener('controllerchange',r,{once:true})})
+ ready=true;status()
+}catch{signal.textContent='Нет офлайн-копии · обнови с сетью'}}
+offline()
+function entry(){
+render('<small>Личный рейс　 /　 01 января</small><h1>Не вслух<i>.</i></h1>'+(who?(guest?'<p>Кодовое слово — твой ник в Telegram</p><input autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Твой ник" id=code>':'<p>Твоё личное приглашение</p>')+btn('Открыть','enter'):'<p>Для входа открой личную ссылку.</p>'),true)
+V.onclick=async e=>{
+let el=e.target.closest('button');if(!el)return
+el.disabled=true;msg.textContent='Открываю…'
+try{
+let code=guest?$('#code').value.trim().replace(/^@/,'').toLowerCase():'',signature=await digest(token+code)
+if(!pack){
+ let p=await post('start',{code})
+ let candidate={...p,token,signature}
+ localStorage.setItem(key,JSON.stringify(candidate));pack=candidate
+}
+if(pack.signature!==signature)throw Error('403')
+unlocked=true;status();V.onclick=null;new Function('pack',pack.app)(pack)
+}catch(err){el.disabled=false;msg.textContent=err.message==='403'?'Проверь ник и личную ссылку.':err.message==='429'?'Подожди минуту и попробуй снова.':'Для первого входа нужны интернет и свободное место в обычном браузере.'}
+}}
+entry()
+</script></html>
