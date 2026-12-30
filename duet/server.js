@@ -5,11 +5,11 @@ for(let f of ['manrope','cormorant-garamond'])for(let s of ['latin','cyrillic'])
 const server=require('http').createServer((req,res)=>{
 let file=files[req.url.split('?')[0]]
 if(!Array.isArray(file))return res.writeHead(404).end()
-res.writeHead(200,{'Content-Type':file[0],'Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','X-Robots-Tag':'noindex'});res.end(file[1])
+res.writeHead(200,{'Content-Type':file[0],'Cache-Control':file[0].startsWith('text')?'no-store':'public,max-age=86400','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','X-Robots-Tag':'noindex'});res.end(file[1])
 })
 const rooms=new Map(),key=()=>randomBytes(24).toString('hex'),shuffle=a=>{a=[...a];for(let i=a.length-1;i;i--){let j=randomInt(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 function send(w,x){if(w?.readyState===1)w.send(JSON.stringify(x))}
-function fail(w){send(w,{expired:true});w.close()}
+function fail(w){send(w,{expired:true});w?.close()}
 function end(r){rooms.delete(r.id);for(let p of [...r.p,...r.wait.values()])if(p)fail(p.w)}
 function phase(r,t){r.t=t;r.v++;r.ready=[false,false]}
 function begin(r){
@@ -54,7 +54,11 @@ p.since=Date.now();r.wait.set(p.code,p)
 }else return fail(w)
 return attach(r,p,w)
 }
-if(p.w!==w||rooms.get(r.id)!==r||p.code||d.v!==r.v)return
+if(p.w!==w||rooms.get(r.id)!==r)return
+if(k==='pulse')return send(w,{pulse:true})
+if(p.code)return
+if(d.v!==r.v)return sync(r)
+if(r.t==='break'&&k==='next'){begin(r);return sync(r)}
 let i=r.p.indexOf(p),j=1-i
 if(k==='end'&&!i)return end(r)
 if(k==='allow'&&!i&&!r.ok){
@@ -76,7 +80,7 @@ if(k==='guess'&&choice&&r.guess&&r.a[i]!==null&&r.g[i]===null)r.g[i]=x
 if(r.a.every(Number.isInteger)&&(!r.guess||r.g.every(Number.isInteger)))phase(r,'show')
 }else if(r.t==='show'&&k==='em'&&['Тоже так хочу','Расскажешь?','Вот это сюрприз'].includes(x))r.em[i]=x
 else if(r.t==='show'&&k==='custom'&&!p.used&&!r.extra&&!r.pending&&!r.ready[i]&&Array.isArray(x)&&x.length===2&&x.every(y=>typeof y==='string'&&y.trim()&&y.length<=90)){r.pending=x;p.used=true;r.ready[i]=true}
-else if(['show','lobby','break'].includes(r.t)&&k==='next')r.ready[i]=true
+else if(['show','lobby'].includes(r.t)&&k==='next')r.ready[i]=true
 if(r.ready.every(Boolean)){
 if(r.t==='show'){
 r.h.push({q:r.extra||r.deck[r.n],a:r.a,g:r.g,round:Math.floor(r.n/6),extra:!!r.extra})
