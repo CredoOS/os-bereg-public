@@ -1,0 +1,110 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#110911"><title>Между нами · Игра для двоих</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100910;color:#fff4ea;font:500 15px/1.5 M,sans-serif;text-align:center;overflow-wrap:anywhere}body:before{content:'';position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 38% 30%,#50142c88,transparent 58%),radial-gradient(ellipse at 90% 62%,#7e302333,transparent 60%)}header,footer{display:flex;justify-content:space-between;align-items:center;padding:18px 6vw;gap:12px}header{height:76px}footer{min-height:60px;font-size:12px;color:#c3a9af}main{margin:auto;max-width:480px;padding:0 22px;min-height:calc(100svh - 136px);display:flex;justify-content:center;flex-direction:column}section{animation:appear .55s both}canvas{width:100%;height:auto;display:block;margin:-3% auto -6%;pointer-events:none}body.small canvas{max-width:245px;margin:-15px auto -12px}h1,h2{font:500 clamp(43px,8vw,60px)/1 C,Georgia;letter-spacing:-.04em;margin:15px 0 18px;text-wrap:balance}h1{font-size:clamp(54px,13.7vw,80px);margin:0 0 10px}i{color:#ffb6a6}p{color:#d8bfc2;margin:10px auto 22px;text-wrap:pretty}small,b{font-size:11px;text-transform:uppercase;letter-spacing:.17em;font-weight:500;color:#f4bcae}button,input{font:inherit;color:inherit;width:100%;padding:16px;border-radius:32px;border:1px solid #ffc9b63b;background:#ffcab809;margin:5px 0;transition:.24s}input{text-align:center;background:#10080c40;font-size:16px}input::placeholder{color:#c6a9b0}button{cursor:pointer;touch-action:manipulation}button:active{transform:scale(.97)}button:hover{border-color:#ffb497}button:disabled{opacity:.55;cursor:default}.primary,.sel{background:linear-gradient(112deg,#ffdfbe,#ffb5a2);color:#361321;font-weight:600}.link,header button,footer button{background:none;border:none;width:auto;font-size:13px;color:#e3c3c4;padding:8px}.pair{display:flex;gap:8px;align-items:center}.pair>*{flex:1;min-width:0}.pick{border-radius:26px;font:500 29px/1.1 C,Georgia;min-height:95px;background:linear-gradient(125deg,#b037583d,#51172822)}.pick:last-of-type{background:linear-gradient(125deg,#b9583828,#81373718)}.pick.sel{color:#ffe6c8;border-color:#ffc8ae;background:#ae475844}hr{border:none;border-top:1px solid #ffffff20;margin:20px auto}summary{cursor:pointer;text-align:left;padding:14px 0}details{border-bottom:1px solid #ffffff20;text-align:left}#sound{border:1px solid #ffffff30;padding:10px 15px}#sound span{display:inline-flex;align-items:center;height:15px;gap:3px;vertical-align:middle}u{display:inline-block;background:currentColor;width:2px;height:4px;border-radius:5px}u:nth-child(even){height:11px}u:nth-child(3){height:16px}.on u{animation:beat .8s infinite alternate}.on u:nth-child(even){animation-delay:-.6s}dialog{border:1px solid #ffdaaa40;background:#25131d;color:inherit;border-radius:28px;width:min(90%,400px);padding:24px}dialog::backdrop{background:#080309bb}input[type=range]{accent-color:#ffc2ac}#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);border-radius:24px;background:#ffe0cc;color:#401521;padding:10px 18px;width:max-content;max-width:92%}#toast:empty{display:none}.meter{display:flex;gap:5px;margin:12px 0}.meter div{height:3px;background:#ffffff25;flex:1}.meter .lit{background:#ffc0a5}.mini{font-size:12px;color:#d4aeb4}.answer{font:500 25px/1.12 C;padding:12px 0 20px}.reaction{font-size:12px;padding:9px 4px}#logo{font:italic 500 24px C;letter-spacing:-1px}#status{max-width:58%;font-size:12px}#logo:before{content:'◯◯';letter-spacing:-6px;margin-right:15px;color:#ffbaaa;font:16px sans-serif;letter-spacing:-6px} @keyframes appear{from{opacity:0;transform:translateY(12px)}}@keyframes beat{to{transform:scaleY(.4)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}@media(max-height:700px){canvas{max-width:280px}header{height:58px}body.small canvas{max-width:180px}}
+</style>
+<header><div id="logo">Между нами</div><button id="sound" aria-label="Звук"><span><u></u><u></u><u></u><u></u><u></u></span></button></header>
+<main><canvas width="920" height="470"></canvas><div id="view"></div></main>
+<footer><span id="status">36 вопросов · 6 раундов</span><button id="exit">Как играть?</button></footer>
+<dialog id="modal"></dialog><div role="status" id="toast"></div><audio src="/m.mp3" loop preload="auto"></audio>
+<script>
+const $=q=>document.querySelector(q),V=$('#view'),M=$('dialog'),music=$('audio'),sound=$('#sound'),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+for(let f of ['manrope','cormorant-garamond'])for(let s of ['latin','cyrillic'])for(let style of f==='manrope'?['normal']:['normal','italic']){
+let a=new FontFace(f==='manrope'?'M':'C','url(/'+f+s+style+')',{weight:'500',style,unicodeRange:s==='latin'?'U+0000-03FF,U+2000-206F':'U+0400-052F'});document.fonts.add(a);a.load()}
+let S={},socket,auth,initial,timer,vol=.42,ctx,prev='',id=location.hash.slice(1),store='duet:',stop=false
+const cv=$('canvas'),c=cv.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches
+let last=-100,dist=125
+function draw(t){
+if(!reduce)requestAnimationFrame(draw)
+if(t-last<40)return;last=t;t*=.00055
+dist+=((S.t==='show'&&S.a[0]===S.a[1]?53:S.t==='done'?80:134)-dist)*.09
+c.clearRect(0,0,920,470);c.globalCompositeOperation='lighter'
+for(let side of [-1,1]){
+let x=460+side*dist,y=235+side*16*Math.sin(t),col=side<0?'255,49,102':'255,155,90'
+let g=c.createRadialGradient(x,y,5,x,y,230);g.addColorStop(0,'rgba('+col+',.055)');g.addColorStop(.58,'rgba('+col+',.17)');g.addColorStop(1,'transparent');c.fillStyle=g;c.fillRect(0,0,920,470)
+for(let j=0;j<68;j++){
+let h=j/68;c.beginPath()
+for(let k=0;k<=128;k++){
+let a=k*Math.PI/64,r=145+h*35+23*Math.sin(a*3+2*h+t*side)+8*Math.cos(2*a-t),X=r*Math.cos(a),Y=r*Math.sin(a)
+c.lineTo(x+X+side*Y*.25,y+Y*(.93-.21*h)+22*Math.cos(a*2+h*4+t))}
+c.lineWidth=j%12?1:1.9;c.strokeStyle='rgba('+col+','+(j%12?.105:.41)+')';c.stroke()
+}
+let a=t*side+side*1.9,X=x+155*Math.cos(a)+side*38*Math.sin(a),Y=y+144*Math.sin(a)
+g=c.createRadialGradient(X,Y,0,X,Y,40);g.addColorStop(0,'white');g.addColorStop(.14,'#ffecce');g.addColorStop(.3,'rgba('+col+',.65)');g.addColorStop(1,'transparent');c.fillStyle=g;c.fillRect(X-40,Y-40,80,80)
+}}
+draw(0)
+function audio(){if(!vol)return;try{ctx??=new AudioContext();ctx.resume();music.volume=vol*.45;if(music.paused)music.play().catch(()=>sound.classList.remove('on'));sound.classList.add('on')}catch{}}
+function ping(f=550,d=.2){if(!ctx||!vol)return;let o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.14*vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ctx.destination);o.start();o.stop(t+d)}
+const btn=(label,k,x='',cl='primary')=>'<button class="'+cl+'" data-k="'+k+'" data-x="'+esc(x)+'">'+label+'</button>',title=x=>'<h2>'+x+'</h2>',note=x=>'<p>'+x+'</p>',tag=x=>'<small>'+x+'</small>',close=btn('Закрыть','close','','link')
+function modal(x){M.innerHTML=x+close;M.showModal()}
+function toast(x){$('#toast').textContent=x;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',3500)}
+sound.onclick=()=>{if(!vol)vol=.42;audio();modal(title('Звук')+'<input aria-label="Громкость" type="range" min="0" max="1" step=".01" value="'+vol+'">'+btn('Выключить звук','mute'));$('dialog input').oninput=e=>{vol=+e.target.value;if(vol)audio();else music.pause()}}
+$('#exit').onclick=()=>modal(title('Как играть?')+note('Выберите один из двух вариантов. Ответы откроются вместе. Иногда нужно угадать выбор друг друга. Любой вопрос можно пропустить. В итогах учитываются только отвеченные пары.')+note('Игра сохранится в этом браузере до 24 часов, пока сервер работает.')+(S.token&&!S.i&&!S.code?btn('Удалить комнату для обоих','end','','link'):''))
+function home(){V.innerHTML='<section>'+tag(id?'Личное приглашение':'Игра для двоих')+'<h1>Между <i>нами</i></h1>'+note(id?'Узнайте друг друга за 36 вопросов.':'Что выберешь ты? А что выберет человек по ту сторону экрана?')+'<input id="name" maxlength="20" placeholder="Твоё имя" autocomplete="given-name" aria-label="Твоё имя">'+btn(id?'Получить код':'Создать комнату',id?'join':'new')+'<p class="mini">'+(id?'Код нужно отправить тому, кто тебя пригласил.':'Вход по приглашению и одноразовому коду')+'</p></section>'}
+function connect(){
+socket=new WebSocket(location.origin.replace('http','ws'))
+socket.onopen=()=>{socket.send(JSON.stringify(auth||initial));$('#toast').textContent=''}
+socket.onmessage=e=>{
+let d=JSON.parse(e.data);if(d.error)return toast(d.error)
+if(d.expired){stop=true;localStorage.removeItem(store+id);M.close();V.innerHTML=title('Комната закрыта')+note('Код истёк, комната удалена или место уже занято.')+btn('На главную','home');S={};return}
+id=d.id;auth={id,k:'resume',x:d.token};localStorage.setItem(store+id,d.token);history.replaceState(null,'','#'+id)
+if(JSON.stringify(d)===JSON.stringify(S))return
+if(d.online&&!S.online)ping(740,.8)
+if(d.t==='show'&&S.t!=='show'){ping(d.a[0]===d.a[1]?880:440,.85);navigator.vibrate?.(22)}
+S=d;render()
+}
+socket.onclose=e=>{if(e.code===4001){stop=true;V.innerHTML=title('Игра открыта в другой вкладке');return}if(!stop){toast('Восстанавливаем связь…');setTimeout(connect,1600)}}
+}
+const rounds=['Для начала','Твой характер','Ближе','Химия','После полуночи','Между нами'],tasks=['Покажите друг другу вид из окна или опишите его тремя словами.','Расскажите о маленькой странности, которая вам в себе нравится.','Обменяйтесь песнями, которые хочется слушать по дороге на свидание.','Скажите, какой ответ сегодня вызвал улыбку.','Задайте друг другу по одному вопросу, который хочется сохранить на память.']
+function render(){
+let {i,n,t,q,a,g,v,ready,code,names,h}=S,j=1-i,r=Math.floor(n/6),me=ready?.[i],other=esc(names?.[j]),z='',next=(txt='Дальше')=>me?note('Ждём ещё один ответ…'):btn(txt,'next'),name=k=>k===i?'Ты':esc(names[k])
+if(S.adult===false)rounds[4]='Ещё ближе'
+let key=t+':'+v+':'+(names?.[1]||'')
+document.body.classList.toggle('small',t==='play'||t==='show'||t==='done')
+$('#status').textContent=names?.[j]?names[j]+(S.online?' · в игре':' · нет связи'):'Закрытая комната'
+if(code)z=tag('Код на 10 минут')+title(code)+note('Отправь этот код тому, кто тебя пригласил, в личном чате Telegram. Вернись сюда и дождись подтверждения.')+btn('Скопировать код','copy',code)
+else if(t==='lobby'&&!names[1]){
+if(prev===key&&$('#code'))return
+z=tag('Приглашение')+title('Вход для <i>двоих</i>')+btn('Скопировать ссылку','copy',location.href)+note('Отправь ссылку в Telegram. Введи только код, который придёт из личного чата с нужным человеком.')+'<input id="code" inputmode="numeric" placeholder="6 цифр из чата" maxlength="6">'+btn('Впустить','allow','','')}
+else if(t==='lobby')z=tag('Вы в одной комнате')+title(esc(names[0])+' <i>и</i> '+esc(names[1]))+note('Выбирайте по очереди или одновременно. До второго ответа оба выбора скрыты.')+next('Начать игру')
+else if(t==='vote')z=tag('По обоюдному согласию')+title('Чуть <i>смелее?</i>')+note('Шесть вопросов о близости. Если кто-то выберет мягкую версию, продолжим знакомство без 18+.')+(me?note('Ждём второй выбор…'):btn('Мне есть 18, хочу сыграть','vote',1)+btn('Продолжить без 18+','vote',0,''))
+else if(t==='break')z=tag('Пауза · по желанию')+title('Секретная <i>карточка</i>')+note(tasks[r-1])+next('К следующему раунду')
+else if(t==='done'){
+let done=h.filter(o=>o.a[0]!==null),score=b=>b.filter(o=>o.a[0]===o.a[1]).length,guesses=done.filter(o=>o.g[0]!==null)
+z=tag('Совпадения')+title(done.length?Math.round(score(done)*100/done.length)+'%':'Финал')+note(score(done)+' из '+done.length+' · Пропущено '+(h.length-done.length))
+if(guesses.length)z+=tag('Угадали выбор другого')+note([0,1].map(k=>name(k)+' — '+guesses.filter(o=>o.g[k]===o.a[1-k]).length+' из '+guesses.length).join('<br>'))
+rounds.forEach((s,l)=>{let b=done.filter(o=>o.round===l);z+='<details><summary>'+s+' · '+score(b)+' / '+b.length+'</summary>'+h.filter(o=>o.round===l).map(o=>o.a[0]===null?note('Пропущено'):note([0,1].map(k=>name(k)+' — '+esc(o.q[o.a[k]])).join('<br>'))).join('')+'</details>'})
+z+=note('Какой ответ хочется обсудить прямо сейчас?')+btn('Новая комната','home','','')
+}else{
+let guessing=S.guess&&a[i]!==null&&g===null
+z=tag(S.extra?'Ваш вопрос':rounds[r]+' · '+(n+1)+' / 36')+'<div class="meter">'+rounds.map((_,k)=>'<div class="'+(k<=r?'lit':'')+'"></div>').join('')+'</div>'
+if(t==='play'){
+let waiting=a[i]!==null&&!guessing
+z+=title(guessing?'А что выберет <i>'+other+'?</i>':waiting?'Ответ <i>принят</i>':'Что <i>выберешь?</i>')
+z+=waiting?note(esc(q[a[i]]))+note('Ждём, пока '+other+' сделает выбор…'):btn(esc(q[0]),guessing?'guess':'pick',0,'pick')+tag('или')+btn(esc(q[1]),guessing?'guess':'pick',1,'pick')
+z+=btn('Пропустить для обоих','skip','','link')
+}else{
+z+=title(a[0]===null?'Пропустили':a[0]===a[1]?'Совпали!':'По-разному')
+if(a[0]!==null)z+=[i,j].map(k=>tag(name(k))+'<div class="answer">'+esc(q[a[k]])+'</div>').join('')+(S.guess?note(g[i]===a[j]?'Точный прогноз!':'Угадать не получилось'):'')+'<div class="pair">'+['Тоже так хочу','Расскажешь?','Вот это сюрприз'].map(x=>btn(x,'em',x,'reaction '+(S.em[i]===x?'sel':''))).join('')+'</div>'+(S.em[j]?note(other+' · '+S.em[j]):'')
+z+=next(n===35?'К итогам':'Дальше')+(!me&&!S.used&&!S.extra?btn('Добавить свой вопрос','ask','','link'):'')
+}}
+if(prev!==key){M.close();scrollTo(0,0);prev=key;V.innerHTML='<section>'+z+'</section>'}else V.innerHTML=z
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('#name,#code'))e.target.nextElementSibling.click()})
+document.onclick=async e=>{
+let el=e.target.closest('[data-k]');if(!el)return
+let {k,x}=el.dataset
+if(k==='mute'){vol=0;music.pause();sound.classList.remove('on');return M.close()}
+if(k==='close')return M.close()
+audio();ping()
+if(k==='home'){stop=true;location.replace('/');location.reload();return}
+if(k==='copy'){try{await navigator.clipboard.writeText(x);toast('Скопировано')}catch{prompt('Скопируй',x)}return}
+if(k==='new'||k==='join'){x=$('#name').value.trim();if(!x)return toast('Введи имя');el.disabled=true;initial={id,k,x};return connect()}
+if(k==='allow')x=$('#code').value.trim()
+if(k==='ask')return modal(title('Что выберешь?')+'<input maxlength="90" placeholder="Первый вариант"><input maxlength="90" placeholder="Второй вариант">'+btn('Предложить и продолжить','custom'))
+if(k==='custom'){x=[...M.querySelectorAll('input')].map(o=>o.value.trim());if(!x.every(Boolean))return toast('Заполни оба варианта');M.close()}
+if(['pick','guess','vote'].includes(k))x=Number(x)
+if(k==='end'&&!confirm('Удалить все ответы?'))return
+if(socket?.readyState===1)socket.send(JSON.stringify({k,x,v:S.v}));else toast('Нет соединения')
+}
+if(id&&localStorage.getItem(store+id)){auth={k:'resume',id,x:localStorage.getItem(store+id)};connect()}else home()
+</script></html>
