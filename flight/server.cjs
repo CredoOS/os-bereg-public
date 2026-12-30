@@ -17,6 +17,7 @@ res.setHeader('Cache-Control','no-store');res.setHeader('X-Robots-Tag','noindex'
 const send=(d,s=200,m='application/json')=>{res.writeHead(s,{'Content-Type':m});res.end(m==='application/json'?JSON.stringify(d):d)}
 try{
 let url=req.url.split('?')[0],asset=paths[url]
+if(url==='/health')return db&&await db.ping()==='PONG'?send({ok:true}):send({},503)
 if(Array.isArray(asset))return send(asset[1],200,asset[0])
 if(req.method!=='POST'||!['/start','/finish'].includes(url))return send({},404)
 let i=[e.A,e.B].indexOf(req.headers.authorization)
