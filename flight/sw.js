@@ -1,4 +1,4 @@
-const version='air-v1',list=['/','/icon.png','/app.webmanifest','/cover','/song','/ccyrillic','/clatin','/mcyrillic','/mlatin']
+const version='dew-01',list=['/','/icon.png','/app.webmanifest','/cover','/song','/sky','/shot0','/shot1','/shot2','/shot3','/shot4','/shot5','/shot6','/shot7','/shot8','/shot9','/mcyrillic','/mlatin']
 self.oninstall=e=>e.waitUntil(caches.open(version).then(c=>c.addAll(list)).then(()=>self.skipWaiting()))
 self.onactivate=e=>e.waitUntil(self.clients.claim())
 self.onfetch=e=>{let u=new URL(e.request.url)
