@@ -9,7 +9,8 @@ const pkg=JSON.parse(open(read('game.bin'))),music=open(read('partaa')+read('par
 const db=e.REDIS?new (require('ioredis'))(e.REDIS,{maxRetriesPerRequest:1,connectTimeout:4000}):null
 db?.on('error',()=>console.error('cache unavailable'))
 let memory={},paths={'/':['text/html; charset=utf-8',read('index.html')],'/sw.js':['text/javascript',read('sw.js')],'/song':['audio/mpeg',music],'/cover':['image/webp',Buffer.from(pkg.pic,'base64')],'/icon.png':['image/png',Buffer.from(pkg.icon,'base64')],'/app.webmanifest':['application/manifest+json',JSON.stringify({name:'Не вслух.',short_name:'Не вслух',display:'standalone',start_url:'/',scope:'/',theme_color:'#120e14',background_color:'#120e14',icons:[{src:'/icon.png',sizes:'512x512',type:'image/png'}]})]}
-for(let [f,font,weight] of [['c','cormorant-garamond',500],['m','manrope',500]])for(let lang of ['latin','cyrillic'])paths['/'+f+lang]=['font/woff2',fs.readFileSync('node_modules/@fontsource/'+font+'/files/'+font+'-'+lang+'-'+weight+'-normal.woff2')]
+for(let lang of ['latin','cyrillic'])paths['/m'+lang]=['font/woff2',fs.readFileSync('node_modules/@fontsource-variable/onest/files/onest-'+lang+'-wght-normal.woff2')]
+for(let [f,image] of Object.entries(JSON.parse(open(read('photoaa')+read('photoab')))))paths['/'+f]=['image/webp',Buffer.from(image,'base64')]
 let limits=new Map()
 setInterval(()=>limits.clear(),60000)
 require('http').createServer(async(req,res)=>{
@@ -34,7 +35,7 @@ if(url==='/start'){
 let x=data.answers
 if(!Array.isArray(x)||x.length!==57||!x.every(a=>typeof a==='string'&&a.length<=600))return send({},400)
 const seal=x=>{let iv=c.randomBytes(12),a=c.createCipheriv('aes-256-gcm',Buffer.from(e.KEY,'hex'),iv);return Buffer.concat([iv,a.update(JSON.stringify(x)),a.final(),a.getAuthTag()]).toString('base64')}
-let key='v1.'+i,peer='v1.'+(1-i)
+let key='dew01.'+i,peer='dew01.'+(1-i)
 if(db)await db.set(key,seal(x),'EX',259200,'NX')
 else memory[key]??=seal(x)
 let both=db?await db.mget(key,peer):[memory[key],memory[peer]]
