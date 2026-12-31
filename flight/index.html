@@ -18,7 +18,7 @@ header{height:36px;font-weight:550;font-size:16px}
 @keyframes sound{to{transform:scaleY(.28)}}
 main{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center}
 article{animation:appear .24s both;padding-block:12px}
-@keyframes appear{from{opacity:.3;transform:translateY(4px)}}
+@keyframes appear{from{opacity:.92;transform:translateY(4px)}}
 h1,h2,h3{font-weight:570;letter-spacing:-.043em;font-size:clamp(28px,8.2vw,39px);line-height:1.07;text-wrap:balance;margin:14px auto 19px}
 h3{font-size:25px}p{white-space:pre-line;overflow-wrap:anywhere;line-height:1.52}
 small,.muted,footer{font-size:13px;color:#dfeafa}small{font-weight:520;letter-spacing:.055em}
@@ -85,39 +85,161 @@ body:has(.choices) footer{display:none}
 @media(max-height:700px){#port{width:min(90%,31svh)}}
 .choices h2{max-width:100%;font-size:clamp(23px,7.65vw,38px)}
 #count{font-variant-numeric:tabular-nums}
+#preflight{border:1px solid #ffffff47;background:#122841a6;border-radius:22px;padding:8px 18px;font-size:14px;min-height:40px;margin-bottom:6px;max-width:100%}
+#preflight.good{color:#e1fff6;background:#0d3441bf}
+#signal{cursor:pointer;padding:9px 0}
+#scene:before{transition:background .6s}
+body[data-chapter="5"] #scene:before{background:linear-gradient(124deg,#2c20356b,#801838de 40%,#180d32fc);opacity:.8}
+body[data-chapter="6"] #scene:before{background:linear-gradient(#273b61,#d08d8877 75%,#553965);opacity:.48}
+#stack{touch-action:pan-x pinch-zoom}
+#stack .main:after{animation:sheen 7s ease-in-out infinite alternate}
+@keyframes sheen{from{opacity:.23}to{opacity:.46}}
+#port canvas{opacity:.49}
+#port.clear canvas{opacity:0}
+#question textarea{background:#102539b5;box-shadow:inset 0 1px 5px #0e223c3b;caret-color:#ffc7a6}
+#question textarea:focus{border-color:white;outline:none}
+#sound.play span{background:#ffd5ab}
+#sound.play{color:#fff3e5}
+#report{font-weight:550;color:#d4fcfa}
+#retry{text-align:center}
+button:focus-visible,#stack:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#port{width:min(95%,32svh)}
+@media(max-height:700px){#port{width:26svh}.choices h2.long{font-size:19px}#stack .gem{max-width:35svh}}
+#preflight{margin:0 auto 15px}
+#port+small{display:block;margin:7px auto 0}
+#code{margin:7px auto}
+#port~p{margin:12px auto}
+#port~.cta{margin-top:12px}
+#port{width:min(88%,30svh)}
+#sound:focus-visible{outline-offset:0}
+#question textarea{scroll-margin-block:14px}
+@media(max-height:700px){#port{width:24svh}#port~p{font-size:14px;margin:6px auto}#port+small{margin:3px auto}}
 </style>
 <div id=scene></div><div id=frame><header><button aria-label="Музыка" title="Музыка" id=sound><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></button><div id=count></div></header>
-<main id=v class=low></main><div role=status id=msg></div>
-<footer><span id=signal>Подготовка к полёту…</span><button id=help>Как играть?</button></footer></div>
-<dialog id=info><h3>Перед вылетом</h3><p>Открой личную ссылку в обычной вкладке Safari или Chrome. Войди и дождись «Готово к полёту». Включи авиарежим и перезагрузи эту вкладку для проверки. Не очищай данные сайта и не меняй браузер.</p><p>Черновики сохраняются на устройстве. После завершения нажми «Запечатать». Когда появится интернет, открой игру снова. Для финала нужны оба игрока.</p><p>Береги ссылку. Ответы хранятся на устройстве и после отправки до 72 часов на сервере. Никому не передавай телефон с открытой игрой.</p><label>Громкость<input id=vol type=range min=0 max=1 step=.05 value=.45></label><button class=cta onclick="info.close()">Понятно</button></dialog>
+<main id=v class=low></main><div role=status id=msg aria-live=polite></div>
+<footer><span id=signal role=button tabindex=0>Подготовка к полёту…</span><button id=help>Как играть?</button></footer></div>
+<dialog id=info><h3>Перед вылетом</h3><p id=report></p><button class=option id=retry>Проверить файлы ещё раз</button><p>Открой личную ссылку в обычной вкладке Safari или Chrome. Войди и дождись «Готово к полёту». Включи авиарежим и перезагрузи эту вкладку для проверки. Не очищай данные сайта и не меняй браузер.</p><p>Черновики сохраняются на устройстве. После завершения нажми «Запечатать». Когда появится интернет, открой игру снова. Для финала нужны оба игрока.</p><p>Береги ссылку. Ответы хранятся на устройстве и после отправки до 72 часов на сервере. Никому не передавай телефон с открытой игрой.</p><label>Громкость<input id=vol type=range min=0 max=1 step=.05 value=.45></label><button class=cta onclick="info.close()">Понятно</button></dialog>
 <script>
 const $=s=>document.querySelector(s),V=$('#v'),msg=$('#msg'),signal=$('#signal'),info=$('#info'),song=new Audio(),sound=$('#sound'),vol=$('#vol')
 $('#help').onclick=()=>info.showModal()
-song.loop=true;song.volume=.45
-vol.oninput=()=>song.volume=+vol.value
-song.onplaying=()=>sound.classList.add('play');song.onpause=()=>sound.classList.remove('play')
-sound.onclick=()=>song.paused?song.play().catch(()=>msg.textContent='Музыка ещё загружается. Попробуй снова.'):song.pause()
+const library=['/song','/theme0','/theme1','/theme2','/theme3']
+let playing=false,track=0,audioCtx,mix,current,seq=0,nextAt=0
+vol.value=localStorage.getItem('dew-volume')||.45
+function volume(){
+ song.volume=+vol.value
+ if(mix)mix.gain.setTargetAtTime(+vol.value,audioCtx.currentTime,.065)
+}
+vol.oninput=()=>{volume();try{localStorage.setItem('dew-volume',vol.value)}catch{}}
+function lights(on){sound.classList.toggle('play',on);sound.setAttribute('aria-pressed',String(on));sound.setAttribute('aria-label',on?'Выключить музыку':'Включить музыку')}
+function fade(){
+ if(!current)return
+ let {node,g}=current,now=audioCtx.currentTime
+ node.onended=null;g.gain.cancelScheduledValues(now);g.gain.setTargetAtTime(0,now,.22)
+ try{node.stop(now+1.1)}catch{}
+ current=null
+}
+function stopMusic(){playing=false;seq++;fade();song.pause();lights(false)}
+async function playTrack(k){
+ track=k
+ if(!playing)return
+ const ticket=++seq
+ try{
+  if(!audioCtx){
+   audioCtx=new (window.AudioContext||window.webkitAudioContext)()
+   mix=audioCtx.createGain();mix.connect(audioCtx.destination);volume()
+   audioCtx.onstatechange=()=>{if(['suspended','interrupted'].includes(audioCtx.state))lights(false)}
+  }
+  await audioCtx.resume()
+  let r=await fetch(library[k])
+  if(!r.ok)throw Error('audio')
+  let buffer=await audioCtx.decodeAudioData(await r.arrayBuffer())
+  if(ticket!==seq)return
+  song.pause();fade()
+  const node=audioCtx.createBufferSource(),g=audioCtx.createGain()
+  node.buffer=buffer;node.connect(g);g.connect(mix)
+  const now=audioCtx.currentTime
+  g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(1,now+.65)
+  node.onended=()=>{if(playing&&ticket===seq)playTrack([1,2,0,4,0][k])}
+  node.start();current={node,g};lights(true)
+ }catch{
+  if(ticket!==seq)return
+  try{fade();volume();song.loop=true;await song.play();lights(true)}
+  catch{stopMusic();msg.textContent='Нажми на звуковую волну после загрузки.'}
+ }
+}
+function mood(k){if(k!==track)playTrack(k)}
+sound.onclick=()=>{
+ if(playing&&audioCtx&&audioCtx.state!=='running'&&current){audioCtx.resume().then(()=>lights(true));return}
+ if(playing)return stopMusic()
+ playing=true;lights(true);playTrack(track)
+}
+window.addEventListener('pagehide',stopMusic)
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn=(t,k,c='cta')=>'<button class="'+c+'" data-go="'+k+'">'+t+'</button>'
 const render=(html,low=false,dawn=false)=>{V.className=low?'low':'';document.body.className=dawn?'dawn':low?'':'inside';V.innerHTML='<article>'+html+'</article>';msg.textContent='';scrollTo(0,0)}
 let hash=location.hash.slice(1),key='flight-v1',stored,pack,token,ready=false,who,guest,unlocked=false
 try{stored=JSON.parse(localStorage.getItem(key));token=hash||stored?.token||'';guest=token.startsWith('b.');who=token.slice(2);if(stored?.token===token)pack=stored}catch{}
-const post=async(path,data)=>{let r=await fetch('/'+path,{method:'POST',headers:{Authorization:who,'Content-Type':'application/json'},body:JSON.stringify(data)});if(!r.ok)throw Error(r.status);return r.json()}
+const post=async(path,data)=>{const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),65000);try{let r=await fetch('/'+path,{method:'POST',signal:ctrl.signal,headers:{Authorization:who,'Content-Type':'application/json'},body:JSON.stringify(data)});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(timeout)}}
 async function digest(s){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))).join('-')}
-function status(){signal.textContent=ready&&unlocked?'✓ Готово к полёту':ready?'Загрузка завершена':'Подготовка к полёту…'}
-async function offline(){
-try{
- await navigator.serviceWorker.register('/sw.js').catch(async()=>{if(!await navigator.serviceWorker.getRegistration())throw Error()})
- await navigator.serviceWorker.ready
- let cache=await caches.open('dew-01')
- for(let url of ['/','/cover','/song','/app.webmanifest','/icon.png','/mcyrillic','/mlatin','/sky','/shot0','/shot1','/shot2','/shot3','/shot4','/shot5','/shot6','/shot7','/shot8','/shot9'])if(!await cache.match(url))throw Error()
- song.src=URL.createObjectURL(await (await cache.match('/song')).blob())
- if(!navigator.serviceWorker.controller)await new Promise(r=>{if(navigator.serviceWorker.controller)r();else navigator.serviceWorker.addEventListener('controllerchange',r,{once:true})})
- ready=true;status()
-}catch{signal.textContent='Нет офлайн-копии · обнови с сетью'}}
+const release='dew-02'
+let running=false, bad=false,storeOK=true,mediaReady=false,checking,versionOK=false
+function status(){
+const clear=ready&&unlocked&&storeOK&&versionOK
+signal.textContent=!storeOK?'Не удалось сохранить ответ':bad?'Проверить загрузку':clear?'✓ Готово к полёту':ready?'Файлы загружены': 'Загружаю игру…'
+const tip=$('#preflight')
+if(tip){
+ tip.classList.toggle('good',clear)
+ tip.textContent=clear?'✓ Можно включать авиарежим':bad?'Повторить загрузку':'Сохраняю игру на телефоне…'
+ tip.disabled=running
+}
+$('#report').textContent=clear?'Все файлы и вопросы сохранены. Для проверки включи авиарежим и обнови вкладку.':bad?'Подключись к интернету и повтори загрузку. Открой ссылку в обычной вкладке Safari или Chrome.':ready?'Войди, чтобы сохранить личные вопросы.':'Проверяю файлы игры.'
+}
+function limit(request,ms=12000){let tid;return Promise.race([request,new Promise((_,no)=>tid=setTimeout(()=>no(Error('timeout')),ms))]).finally(()=>clearTimeout(tid))}
+async function check(){
+ const r=await fetch('/flight-check',{cache:'no-store'});if(!r.ok)throw Error()
+ const a=await r.json()
+ if(!a.ok||a.version!==release||a.total!==22||a.checked!==a.total)throw Error('cache')
+}
+async function offline(retry=false){
+ if(running)return
+ running=true;bad=false;ready=false;status()
+ try{
+  if(!navigator.serviceWorker||!window.caches)throw Error('browser')
+  if(!navigator.serviceWorker.controller){
+   await limit(navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}),70000)
+   await limit(navigator.serviceWorker.ready,65000)
+   if(!navigator.serviceWorker.controller)await limit(new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true})))
+  }else if(navigator.onLine)navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(()=>{})
+  if(retry&&navigator.onLine){
+   navigator.serviceWorker.controller?.postMessage('repair')
+   if(unlocked&&pack?.version!==release)await refresh()
+  }
+  for(let n=0;;n++){
+   try{await limit(check(),5000);break}catch(err){
+    if(n>=(retry?14:7)||!navigator.onLine)throw err
+    await new Promise(r=>setTimeout(r,850))
+   }
+  }
+  if(!mediaReady){
+   const b=await (await fetch('/song')).blob()
+   song.src=URL.createObjectURL(b);song.preload='auto';mediaReady=true
+  }
+  if(unlocked&&pack?.version!==release)throw Error('refresh')
+  ready=true
+ }catch{bad=true}
+ finally{running=false;status()}
+}
+let codeForRefresh=''
+async function refresh(){
+ let p=await post('start',{code:codeForRefresh})
+ if(p.version!==release)throw Error()
+ let candidate={...p,token,signature:pack.signature};localStorage.setItem(key,JSON.stringify(candidate));pack=candidate;versionOK=true
+}
+$('#retry').onclick=()=>offline(true)
+signal.onclick=()=>info.showModal()
 offline()
 function entry(){
-render('<div id=port><canvas width=426 height=720></canvas></div>'+(who?(guest?'<p>Кодовое слово — твой ник в Telegram</p><input autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Твой ник" id=code>':'<p>Твоё личное приглашение</p>')+btn('Открыть','enter'):'<p>Для входа открой личную ссылку.</p>'),true)
+render('<div id=port><canvas width=426 height=720></canvas></div>'+(who?(guest?'<p>Кодовое слово — твой ник в Telegram</p><input autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Твой ник в Telegram" placeholder="Твой ник" id=code>':'<p>Твоё личное приглашение</p>')+btn('Открыть','enter'):'<p>Для входа открой личную ссылку.</p>'),true)
 let port=$('#port'),can=$('canvas'),ct=can.getContext('2d')
 ct.fillStyle='rgba(179,198,216,.7)';ct.fillRect(0,125,426,360);can.style.maskImage='linear-gradient(transparent 18%,black 29%,black 54%,transparent 67%)'
 ct.globalCompositeOperation='destination-out'
@@ -131,17 +253,26 @@ else{let t=document.createElement('small');t.textContent='Проведи пал�
 if($('#code'))$('#code').onkeydown=e=>{if(e.key==='Enter')$('[data-go=enter]').click()}
 V.onclick=async e=>{
 let el=e.target.closest('button');if(!el)return
+if(guest&&!$('#code').value.trim())return msg.textContent='Введи свой ник в Telegram'
 el.disabled=true;msg.textContent='Открываю…'
 try{
 let code=guest?$('#code').value.trim().replace(/^@/,'').toLowerCase():'',signature=await digest(token+code)
+codeForRefresh=code
 if(!pack){
  let p=await post('start',{code})
  let candidate={...p,token,signature}
  localStorage.setItem(key,JSON.stringify(candidate));pack=candidate
 }
 if(pack.signature!==signature)throw Error('403')
-unlocked=true;status();V.onclick=null;new Function('pack',pack.app)(pack)
+if(pack.version!==release&&navigator.onLine){try{await limit(refresh(),9000)}catch{}}
+versionOK=pack.version===release
+if(!versionOK)bad=true
+unlocked=true;V.onclick=null;new Function('pack',pack.app)(pack);status()
+navigator.storage?.persist?.().catch(()=>{})
 }catch(err){el.disabled=false;msg.textContent=err.message==='403'?'Проверь ник и личную ссылку.':err.message==='429'?'Подожди минуту и попробуй снова.':'Для первого входа нужны интернет и свободное место в обычном браузере.'}
 }}
 entry()
+signal.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')info.showModal()}
+window.addEventListener('online',()=>{if(bad)offline(true)})
+if(/Telegram|Instagram|FBAN|FBAV/i.test(navigator.userAgent))msg.textContent='Открой эту ссылку в Safari или Chrome до начала игры.'
 </script></html>

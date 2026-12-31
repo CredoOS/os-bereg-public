@@ -11,13 +11,16 @@ db?.on('error',()=>console.error('cache unavailable'))
 let memory={},paths={'/':['text/html; charset=utf-8',read('index.html')],'/sw.js':['text/javascript',read('sw.js')],'/song':['audio/mpeg',music],'/cover':['image/webp',Buffer.from(pkg.pic,'base64')],'/icon.png':['image/png',Buffer.from(pkg.icon,'base64')],'/app.webmanifest':['application/manifest+json',JSON.stringify({name:'Не вслух.',short_name:'Не вслух',display:'standalone',start_url:'/',scope:'/',theme_color:'#120e14',background_color:'#120e14',icons:[{src:'/icon.png',sizes:'512x512',type:'image/png'}]})]}
 for(let lang of ['latin','cyrillic'])paths['/m'+lang]=['font/woff2',fs.readFileSync('node_modules/@fontsource-variable/onest/files/onest-'+lang+'-wght-normal.woff2')]
 for(let [f,image] of Object.entries(JSON.parse(open(read('photoaa')+read('photoab')))))paths['/'+f]=['image/webp',Buffer.from(image,'base64')]
+for(let j=0;j<4;j++)paths['/theme'+j]=['audio/mpeg',open(read('suite'+j+'.bin'))]
 let limits=new Map()
 setInterval(()=>limits.clear(),60000)
 require('http').createServer(async(req,res)=>{
+res.setHeader('X-Flight','dew-02')
 res.setHeader('Cache-Control','no-store');res.setHeader('X-Robots-Tag','noindex');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY')
 const send=(d,s=200,m='application/json')=>{res.writeHead(s,{'Content-Type':m});res.end(m==='application/json'?JSON.stringify(d):d)}
 try{
 let url=req.url.split('?')[0],asset=paths[url]
+if(url==='/flight'||url==='/flight/')asset=paths['/']
 if(url==='/health')return db&&await db.ping()==='PONG'?send({ok:true}):send({},503)
 if(Array.isArray(asset))return send(asset[1],200,asset[0])
 if(req.method!=='POST'||!['/start','/finish'].includes(url))return send({},404)
@@ -31,7 +34,7 @@ if(url==='/start'){
  if(i&&data.code!==e.CODE){
  let n=(limits.get(i)||0)+1;limits.set(i,n);return send({},n>20?429:403)}
  if(limits.get(i)>20)return send({},429)
- return send({i,story:pkg.story,app:pkg.app})}
+ return send({i,story:pkg.story,app:pkg.app,version:'dew-02'})}
 let x=data.answers
 if(!Array.isArray(x)||x.length!==57||!x.every(a=>typeof a==='string'&&a.length<=600))return send({},400)
 const seal=x=>{let iv=c.randomBytes(12),a=c.createCipheriv('aes-256-gcm',Buffer.from(e.KEY,'hex'),iv);return Buffer.concat([iv,a.update(JSON.stringify(x)),a.final(),a.getAuthTag()]).toString('base64')}
