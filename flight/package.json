@@ -1,7 +1,6 @@
 {
   "dependencies": {
-    "@fontsource/cormorant-garamond": "^6.0.2",
-    "@fontsource/manrope": "^6.0.0",
+    "@fontsource-variable/onest": "^6.0.2",
     "ioredis": "^6.2.0"
   }
 }
