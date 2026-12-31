@@ -12,9 +12,9 @@ header,footer,.row{display:flex;align-items:center;justify-content:space-between
 header{height:36px;font-weight:550;font-size:16px}
 #sound{display:flex;align-items:center;gap:2.5px;font-weight:850;font-size:15px;letter-spacing:.01em}
 #sound:after{content:"НЕ ВСЛУХ";margin-left:9px}
-#sound span{display:block;width:1.6px;height:7px;border-radius:4px;background:currentColor}
-#sound span:nth-child(3n){height:19px}#sound span:nth-child(2n){height:13px}
-#sound.play span{animation:sound .55s infinite alternate}#sound.play span:nth-child(2n){animation-delay:-.4s}
+#sound span:not(#musicLabel){display:block;width:1.6px;height:7px;border-radius:4px;background:currentColor}
+#sound span:not(#musicLabel):nth-child(3n){height:19px}#sound span:not(#musicLabel):nth-child(2n){height:13px}
+#sound.play span:not(#musicLabel){animation:sound .55s infinite alternate}#sound.play span:not(#musicLabel):nth-child(2n){animation-delay:-.4s}
 @keyframes sound{to{transform:scaleY(.28)}}
 main{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center}
 article{animation:appear .24s both;padding-block:12px}
@@ -98,7 +98,7 @@ body[data-chapter="6"] #scene:before{background:linear-gradient(#273b61,#d08d887
 #port.clear canvas{opacity:0}
 #question textarea{background:#102539b5;box-shadow:inset 0 1px 5px #0e223c3b;caret-color:#ffc7a6}
 #question textarea:focus{border-color:white;outline:none}
-#sound.play span{background:#ffd5ab}
+#sound.play span:not(#musicLabel){background:#ffd5ab}
 #sound.play{color:#fff3e5}
 #report{font-weight:550;color:#d4fcfa}
 #retry{text-align:center}
@@ -114,66 +114,89 @@ button:focus-visible,#stack:focus-visible{outline:2px solid #fff;outline-offset:
 #sound:focus-visible{outline-offset:0}
 #question textarea{scroll-margin-block:14px}
 @media(max-height:700px){#port{width:24svh}#port~p{font-size:14px;margin:6px auto}#port+small{margin:3px auto}}
+#sound{position:relative;padding-inline:0;gap:2px;max-width:79%}
+#sound:after{font-size:14px;white-space:nowrap;margin-left:6px}
+#musicLabel{order:1;font-size:12px;line-height:1.2;font-weight:550;margin-left:8px;padding:7px 10px;border:1px solid #ffffff50;border-radius:20px;background:#12314b8c;white-space:nowrap}
+#musicNotice{color:white;background:#193552;border-radius:24px;padding:10px;font-size:14px;margin-top:8px}
+#count{white-space:nowrap;font-size:14px}
+@media(max-width:365px){#musicLabel{font-size:11px;padding-inline:6px;margin-left:4px}#sound{gap:1px}#sound:after{font-size:12px}#count{font-size:12px}}
+#port~.cta{font-size:20px}
 </style>
-<div id=scene></div><div id=frame><header><button aria-label="Музыка" title="Музыка" id=sound><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></button><div id=count></div></header>
-<main id=v class=low></main><div role=status id=msg aria-live=polite></div>
+<div id=scene></div><div id=frame><header><button aria-label="Музыка" title="Музыка" id=sound><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span id=musicLabel></span></button><div id=count></div></header>
+<button id=musicNotice hidden>Звук не запустился. Нажми, чтобы повторить</button><main id=v class=low></main><div role=status id=msg aria-live=polite></div>
 <footer><span id=signal role=button tabindex=0>Подготовка к полёту…</span><button id=help>Как играть?</button></footer></div>
 <dialog id=info><h3>Перед вылетом</h3><p id=report></p><button class=option id=retry>Проверить файлы ещё раз</button><p>Открой личную ссылку в обычной вкладке Safari или Chrome. Войди и дождись «Готово к полёту». Включи авиарежим и перезагрузи эту вкладку для проверки. Не очищай данные сайта и не меняй браузер.</p><p>Черновики сохраняются на устройстве. После завершения нажми «Запечатать». Когда появится интернет, открой игру снова. Для финала нужны оба игрока.</p><p>Береги ссылку. Ответы хранятся на устройстве и после отправки до 72 часов на сервере. Никому не передавай телефон с открытой игрой.</p><label>Громкость<input id=vol type=range min=0 max=1 step=.05 value=.45></label><button class=cta onclick="info.close()">Понятно</button></dialog>
 <script>
 const $=s=>document.querySelector(s),V=$('#v'),msg=$('#msg'),signal=$('#signal'),info=$('#info'),song=new Audio(),sound=$('#sound'),vol=$('#vol')
 $('#help').onclick=()=>info.showModal()
 const library=['/song','/theme0','/theme1','/theme2','/theme3']
-let playing=false,track=0,audioCtx,mix,current,seq=0,nextAt=0
-vol.value=localStorage.getItem('dew-volume')||.45
-function volume(){
- song.volume=+vol.value
- if(mix)mix.gain.setTargetAtTime(+vol.value,audioCtx.currentTime,.065)
+const mediaURLs=[],label=$('#musicLabel'),notice=$('#musicNotice'),enterBit=()=>document.querySelector('[data-go=enter]')
+let track=0,wanted=false,request=0,mode='off',lastTime=0,stall,mutedByUser=false
+song.preload='none';song.playsInline=true;song.setAttribute('playsinline','')
+song.controls=true;song.style.cssText='display:block;width:100%;margin:12px auto'
+vol.parentElement.before(song)
+try{vol.value=localStorage.getItem('dew-volume')||.72}catch{vol.value=.72}
+function setLevel(){
+ try{song.volume=+vol.value}catch{}
+ try{localStorage.setItem('dew-volume',vol.value)}catch{}
 }
-vol.oninput=()=>{volume();try{localStorage.setItem('dew-volume',vol.value)}catch{}}
-function lights(on){sound.classList.toggle('play',on);sound.setAttribute('aria-pressed',String(on));sound.setAttribute('aria-label',on?'Выключить музыку':'Включить музыку')}
-function fade(){
- if(!current)return
- let {node,g}=current,now=audioCtx.currentTime
- node.onended=null;g.gain.cancelScheduledValues(now);g.gain.setTargetAtTime(0,now,.22)
- try{node.stop(now+1.1)}catch{}
- current=null
+function indicate(v){
+ mode=v
+ const active=v==='on'
+ sound.classList.toggle('play',active)
+ sound.setAttribute('aria-pressed',String(active))
+ label.textContent={off:'Включить звук',on:'Пауза',load:'Загрузка…',retry:'Повторить'}[v]
+ sound.setAttribute('aria-label',active?'Пауза':v==='load'?'Остановить загрузку':label.textContent)
+ notice.hidden=v!=='retry'
+ if(enterBit())enterBit().textContent=mutedByUser||wanted?'Открыть':'Открыть с музыкой'
 }
-function stopMusic(){playing=false;seq++;fade();song.pause();lights(false)}
-async function playTrack(k){
- track=k
- if(!playing)return
- const ticket=++seq
+function stopMusic(){
+ wanted=false;mutedByUser=true;request++;clearTimeout(stall);song.pause();indicate('off')
+}
+function interrupted(){
+ if(!wanted)return
+ wanted=false;clearTimeout(stall);song.pause();indicate('retry')
+}
+function monitor(){
+ clearTimeout(stall)
+ stall=setTimeout(()=>{if(wanted&&mode==='load')interrupted()},15000)
+}
+function playTrack(k,force=false){
+ const n=++request,change=track!==k
+ track=k;wanted=true;mutedByUser=false
+ if(+vol.value===0)vol.value=.72
+ song.muted=false;setLevel()
  try{
-  if(!audioCtx){
-   audioCtx=new (window.AudioContext||window.webkitAudioContext)()
-   mix=audioCtx.createGain();mix.connect(audioCtx.destination);volume()
-   audioCtx.onstatechange=()=>{if(['suspended','interrupted'].includes(audioCtx.state))lights(false)}
+  if('audioSession' in navigator)navigator.audioSession.type='playback'
+ }catch{}
+ try{
+  if(change||force||!song.getAttribute('src')||song.error||song.ended){
+   song.src=mediaURLs[k]||library[k]
+   song.load()
   }
-  await audioCtx.resume()
-  let r=await fetch(library[k])
-  if(!r.ok)throw Error('audio')
-  let buffer=await audioCtx.decodeAudioData(await r.arrayBuffer())
-  if(ticket!==seq)return
-  song.pause();fade()
-  const node=audioCtx.createBufferSource(),g=audioCtx.createGain()
-  node.buffer=buffer;node.connect(g);g.connect(mix)
-  const now=audioCtx.currentTime
-  g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(1,now+.65)
-  node.onended=()=>{if(playing&&ticket===seq)playTrack([1,2,0,4,0][k])}
-  node.start();current={node,g};lights(true)
- }catch{
-  if(ticket!==seq)return
-  try{fade();volume();song.loop=true;await song.play();lights(true)}
-  catch{stopMusic();msg.textContent='Нажми на звуковую волну после загрузки.'}
+  lastTime=song.currentTime;indicate('load');monitor()
+  const attempt=song.play()
+  if(attempt)attempt.catch(()=>{if(request===n)interrupted()})
+ }catch{interrupted()}
+}
+function mood(k){if(k!==track){if(wanted)playTrack(k);else{track=k;song.src=mediaURLs[k]||library[k]}}}
+song.ontimeupdate=()=>{
+ if(!song.paused&&!song.muted&&+vol.value>0&&song.currentTime>lastTime+.03){
+  lastTime=song.currentTime;clearTimeout(stall)
+  if(mode!=='on')indicate('on')
  }
 }
-function mood(k){if(k!==track)playTrack(k)}
-sound.onclick=()=>{
- if(playing&&audioCtx&&audioCtx.state!=='running'&&current){audioCtx.resume().then(()=>lights(true));return}
- if(playing)return stopMusic()
- playing=true;lights(true);playTrack(track)
-}
+song.onplay=()=>{wanted=true;mutedByUser=false;lastTime=song.currentTime;indicate('load');monitor()}
+song.onpause=()=>{if(song.paused&&!song.ended&&wanted){wanted=false;clearTimeout(stall);indicate('off')}}
+song.onwaiting=()=>{if(wanted&&!song.paused){indicate('load');monitor()}}
+song.onerror=()=>{if(song.error&&wanted)interrupted()}
+song.onended=()=>{if(wanted)playTrack([1,2,0,4,0][track],true)}
+vol.oninput=()=>{setLevel();if(+vol.value===0)stopMusic()}
+sound.onclick=()=>wanted?stopMusic():playTrack(track,mode==='retry')
+notice.onclick=()=>playTrack(track,true)
 window.addEventListener('pagehide',stopMusic)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&song.paused&&mode==='on'){wanted=false;indicate('off')}})
+indicate('off')
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn=(t,k,c='cta')=>'<button class="'+c+'" data-go="'+k+'">'+t+'</button>'
 const render=(html,low=false,dawn=false)=>{V.className=low?'low':'';document.body.className=dawn?'dawn':low?'':'inside';V.innerHTML='<article>'+html+'</article>';msg.textContent='';scrollTo(0,0)}
@@ -198,7 +221,7 @@ function limit(request,ms=12000){let tid;return Promise.race([request,new Promis
 async function check(){
  const r=await fetch('/flight-check',{cache:'no-store'});if(!r.ok)throw Error()
  const a=await r.json()
- if(!a.ok||a.version!==release||a.total!==22||a.checked!==a.total)throw Error('cache')
+ if(a.player!==3||!a.ok||a.version!==release||a.total!==22||a.checked!==a.total)throw Error('cache')
 }
 async function offline(retry=false){
  if(running)return
@@ -221,8 +244,14 @@ async function offline(retry=false){
    }
   }
   if(!mediaReady){
-   const b=await (await fetch('/song')).blob()
-   song.src=URL.createObjectURL(b);song.preload='auto';mediaReady=true
+   const cache=await caches.open('dew-audio3')
+   await Promise.all(library.map(async(path,i)=>{
+    const r=await cache.match(path)
+    if(!r||!r.ok)throw Error('cache')
+    mediaURLs[i]=URL.createObjectURL(await r.blob())
+   }))
+   if(!wanted&&!song.getAttribute('src'))song.src=mediaURLs[track]
+   mediaReady=true
   }
   if(unlocked&&pack?.version!==release)throw Error('refresh')
   ready=true
@@ -239,7 +268,7 @@ $('#retry').onclick=()=>offline(true)
 signal.onclick=()=>info.showModal()
 offline()
 function entry(){
-render('<div id=port><canvas width=426 height=720></canvas></div>'+(who?(guest?'<p>Кодовое слово — твой ник в Telegram</p><input autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Твой ник в Telegram" placeholder="Твой ник" id=code>':'<p>Твоё личное приглашение</p>')+btn('Открыть','enter'):'<p>Для входа открой личную ссылку.</p>'),true)
+render('<div id=port><canvas width=426 height=720></canvas></div>'+(who?(guest?'<p>Кодовое слово — твой ник в Telegram</p><input autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Твой ник в Telegram" placeholder="Твой ник" id=code>':'<p>Твоё личное приглашение</p>')+btn('Открыть с музыкой','enter'):'<p>Для входа открой личную ссылку.</p>'),true)
 let port=$('#port'),can=$('canvas'),ct=can.getContext('2d')
 ct.fillStyle='rgba(179,198,216,.7)';ct.fillRect(0,125,426,360);can.style.maskImage='linear-gradient(transparent 18%,black 29%,black 54%,transparent 67%)'
 ct.globalCompositeOperation='destination-out'
@@ -254,6 +283,7 @@ if($('#code'))$('#code').onkeydown=e=>{if(e.key==='Enter')$('[data-go=enter]').c
 V.onclick=async e=>{
 let el=e.target.closest('button');if(!el)return
 if(guest&&!$('#code').value.trim())return msg.textContent='Введи свой ник в Telegram'
+if(!mutedByUser&&!wanted)playTrack(track)
 el.disabled=true;msg.textContent='Открываю…'
 try{
 let code=guest?$('#code').value.trim().replace(/^@/,'').toLowerCase():'',signature=await digest(token+code)

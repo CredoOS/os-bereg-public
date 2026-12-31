@@ -20,8 +20,20 @@ res.setHeader('Cache-Control','no-store');res.setHeader('X-Robots-Tag','noindex'
 const send=(d,s=200,m='application/json')=>{res.writeHead(s,{'Content-Type':m});res.end(m==='application/json'?JSON.stringify(d):d)}
 try{
 let url=req.url.split('?')[0],asset=paths[url]
-if(url==='/flight'||url==='/flight/')asset=paths['/']
+if(url==='/play'||url==='/flight'||url==='/flight/')asset=paths['/']
 if(url==='/health')return db&&await db.ping()==='PONG'?send({ok:true}):send({},503)
+if(Array.isArray(asset)&&asset[0]==='audio/mpeg'){
+ const b=asset[1],m=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range||'')
+ res.setHeader('Accept-Ranges','bytes')
+ if(m){
+  const start=+m[1],end=m[2]?Math.min(+m[2],b.length-1):b.length-1
+  if(start>end){res.setHeader('Content-Range','bytes */'+b.length);return send('',416,'text/plain')}
+  res.setHeader('Content-Range','bytes '+start+'-'+end+'/'+b.length)
+  res.setHeader('Content-Length',end-start+1)
+  return send(b.subarray(start,end+1),206,asset[0])
+ }
+ res.setHeader('Content-Length',b.length)
+}
 if(Array.isArray(asset))return send(asset[1],200,asset[0])
 if(req.method!=='POST'||!['/start','/finish'].includes(url))return send({},404)
 let i=[e.A,e.B].indexOf(req.headers.authorization)
