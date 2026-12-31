@@ -1,35 +1,92 @@
 <!doctype html><html lang="ru"><meta charset=utf-8><title>Не вслух.</title>
-<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=theme-color content="#160f16"><meta name=apple-mobile-web-app-capable content=yes><link rel=apple-touch-icon href="/icon.png"><link rel=manifest href="/app.webmanifest">
-<style>
-@font-face{font-family:C;src:url(/ccyrillic);unicode-range:U+0400-052F}
-@font-face{font-family:C;src:url(/clatin)}
-@font-face{font-family:M;src:url(/mcyrillic);unicode-range:U+0400-052F}
-@font-face{font-family:M;src:url(/mlatin)}
-*{box-sizing:border-box}body{margin:0;color:#fff4ea;background:#110d13;font:15px/1.53 M,sans-serif;--t:#efbc91;--wash:#36101a}
-#scene,#scene:after{position:fixed;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(180deg,#100b1259,#170f1800 24%,#170f18bb 52%,#120c12 81%),url(/cover) center 38%/cover}
-#scene:after{content:'';background:linear-gradient(160deg,transparent 0%,var(--wash) 69%,#120c12 100%),#0a080fbb;opacity:0;transition:opacity .24s}
-body.inside #scene:after{opacity:.96}body.dawn #scene{background:radial-gradient(ellipse at 68% 28%,#ffd1a5 0,#e39571 7%,#805068 23%,#302234 41%,#110e18 76%)}body.dawn #scene:after{opacity:.37}
-#frame{max-width:530px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 23px calc(17px + env(safe-area-inset-bottom));display:flex;flex-direction:column;min-height:100svh}
-header,footer,.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
-header{height:44px}header b{font:26px C;letter-spacing:-1px}i{color:var(--t)}button,input,textarea{font:inherit;color:inherit;outline-offset:3px}
-button{border:none;background:none;cursor:pointer;touch-action:manipulation;padding:11px 0}button:active{transform:scale(.98)}button:disabled{opacity:.45}
-#sound{border:1px solid #fff4ea55;border-radius:32px;width:50px;height:40px;display:flex;justify-content:center;align-items:center;gap:3px;background:#1f131d80}
-#sound span{width:2px;height:6px;background:#fff2dc;border-radius:2px}#sound span:nth-child(2n){height:13px}#sound span:nth-child(3){height:19px}#sound.play span{animation:beat .8s infinite alternate}#sound.play span:nth-child(2n){animation-delay:-.5s}
-@keyframes beat{to{transform:scaleY(.25)}}main{flex:1;display:flex;flex-direction:column;justify-content:center}main.low{justify-content:end;min-height:64svh}
-article{animation:appear .24s both;padding:28px 0 16px}
-@keyframes appear{from{transform:translateY(7px);opacity:.45}}small,.label{color:var(--t);font-size:10px;text-transform:uppercase;letter-spacing:.18em}
-h1,h2,h3{font:normal clamp(35px,8.6vw,46px)/1.04 C;letter-spacing:-.03em;margin:19px 0 24px;text-wrap:pretty}h1{font-size:clamp(72px,18vw,108px);letter-spacing:-.055em;margin:9px 0}h3{font-size:28px}p{color:#eadbd5;white-space:pre-line;overflow-wrap:anywhere}
-.big{font:25px/1.23 C;color:#fff1e0}.muted,footer{font-size:12px;color:#dac6c1}footer{min-height:36px}footer button{padding:10px 0}
-input,textarea,.option,.cta{border:1px solid #f5e1d344;background:#ffffff09;display:block;width:100%;border-radius:19px;padding:14px 17px;margin:9px 0;font-size:16px;line-height:1.35}
-input::placeholder,textarea::placeholder{color:#ccbabe}textarea{resize:vertical;min-height:105px}textarea:focus,input:focus{outline:1px solid var(--t)}
-.cta{border-radius:36px;background:#f6dec5;color:#2b1519;padding:16px;margin:17px 0 4px;font-size:15px}
-.option{text-align:left;font-size:15px}.sel{border-color:var(--t);background:#ffd2a421;color:#ffe0bd}
-.track{height:2px;background:#ffddbe28;margin:14px 0 28px}.track div{height:2px;background:var(--t)}
-details{border-top:1px solid #efdace36;padding:15px 0}summary{cursor:pointer}dialog{border:none;border-radius:25px;background:#291c25;color:#faecdc;padding:22px;width:min(92%,440px)}dialog::backdrop{background:#0b080bd9}
-#msg{color:#ffcca5;font-size:13px}#signal{color:#f3dcc3}
-@media(max-height:700px){h2{font-size:30px}article{padding:14px 0}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=theme-color content="#11263b"><meta name=apple-mobile-web-app-capable content=yes><link rel=apple-touch-icon href="/icon.png"><link rel=manifest href="/app.webmanifest">
+<style>@font-face{font-family:O;src:url(/mlatin);font-weight:100 900}
+@font-face{font-family:O;src:url(/mcyrillic);font-weight:100 900;unicode-range:U+0400-052F}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#11263b;color:#f8fbff;font:400 16px/1.48 O,sans-serif}
+#scene{position:fixed;inset:0;z-index:-1;background:linear-gradient(#071a2c14,#11253d1c 58%,#081d3490),url(/cover) center/cover}
+#scene:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 75% 53%,var(--wash,#f5b595),transparent 65%);opacity:.2}
+body.inside #scene:after{content:'';position:absolute;inset:0;background:#04152b61}
+#frame{max-width:495px;margin:auto;padding:calc(13px + env(safe-area-inset-top)) 5.2% calc(8px + env(safe-area-inset-bottom));padding-inline:min(5.2vw,25px);display:flex;flex-direction:column;min-height:100svh}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:36px;font-weight:550;font-size:16px}
+#sound{display:flex;align-items:center;gap:2.5px;font-weight:850;font-size:15px;letter-spacing:.01em}
+#sound:after{content:"НЕ ВСЛУХ";margin-left:9px}
+#sound span{display:block;width:1.6px;height:7px;border-radius:4px;background:currentColor}
+#sound span:nth-child(3n){height:19px}#sound span:nth-child(2n){height:13px}
+#sound.play span{animation:sound .55s infinite alternate}#sound.play span:nth-child(2n){animation-delay:-.4s}
+@keyframes sound{to{transform:scaleY(.28)}}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center}
+article{animation:appear .24s both;padding-block:12px}
+@keyframes appear{from{opacity:.3;transform:translateY(4px)}}
+h1,h2,h3{font-weight:570;letter-spacing:-.043em;font-size:clamp(28px,8.2vw,39px);line-height:1.07;text-wrap:balance;margin:14px auto 19px}
+h3{font-size:25px}p{white-space:pre-line;overflow-wrap:anywhere;line-height:1.52}
+small,.muted,footer{font-size:13px;color:#dfeafa}small{font-weight:520;letter-spacing:.055em}
+button,input,textarea{font:inherit;color:inherit;outline-offset:3px}
+button{border:none;background:none;cursor:pointer;touch-action:manipulation;min-height:44px;padding:8px;transition:transform .14s}
+button:active{transform:scale(.965)}button:disabled{opacity:.5}
+input,textarea,.option{border:1px solid #deefff5e;background:#11284170;display:block;width:100%;border-radius:23px;padding:15px 19px;margin:12px auto;font-size:16px;line-height:1.4;text-align:left;overflow-wrap:anywhere}
+textarea{resize:vertical;min-height:116px}input::placeholder,textarea::placeholder{color:#d1deeb}
+input:focus,textarea:focus{outline:1px solid #fff}
+#code{text-align:center;border-radius:40px;width:89%}
+.cta{display:block;margin:19px auto 5px;width:90%;padding:14px 12px;border-radius:60px;background:radial-gradient(ellipse at 10% 110%,#ffb780aa,transparent 42%),linear-gradient(105deg,#ffead8aa,#cbebffbc 42%,#9dd2ffbb 89%,#cff5ffad);box-shadow:inset 0 2px 3px #fff,inset 0 0 9px 3px #dcf4ff,inset 5px -5px 12px #fff4e65e,0 0 15px #8acbff36,0 7px 20px #0210234f;color:#0d243b;border:1px solid #f8feffbf;font-size:22px;font-weight:720;letter-spacing:-.04em}
+.cta:active{box-shadow:inset 0 0 13px #517794}
+footer{opacity:.86;font-size:11px}footer button{padding:0 2px}dialog{border:none;border-radius:25px;background:#102840;color:#faecdc;padding:22px;width:min(92%,440px)}dialog::backdrop{background:#071423b9}#msg{text-align:center;color:#ffddbe}
+details{text-align:left;border-top:1px solid #d5f1ff47;padding:16px 3px}summary{cursor:pointer}
+.prose{text-align:left;padding:8px 3px;font-size:17px}
+.gem{position:relative;display:block;flex:none;isolation:isolate;overflow:hidden;border-radius:57% 43% 46% 54% / 59% 47% 53% 41%;width:100%;aspect-ratio:1.83;margin:0 auto;background:#8395a7;border:1px solid #edf8ff9c;box-shadow:0 15px 26px #0317307a,0 -1px 5px #e1f3ff70,0 1px 1px #ffbd92}
+.gem img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none;transition:opacity .2s}
+.gem:after,.gem:before{content:'';position:absolute;pointer-events:none;inset:0;border-radius:inherit;z-index:2}
+.gem:after{background:radial-gradient(ellipse at 58% 100%,#ffce87e6,transparent 11%),radial-gradient(ellipse at 92% 20%,#fff5,transparent 19%),url(/cover) center 80%/cover;background-blend-mode:screen;mix-blend-mode:screen;opacity:.38;box-shadow:inset 0 2px 3px white,inset 0 -3px 4px #ffe2b7,inset 0 0 10px 4px #e4f7ff9a,inset 0 0 22px 10px #5488af;}
+.gem:before{z-index:3;box-shadow:inset 1px 1px 1px #eaf5ff,inset 2px 4px 3px #142038a1,inset 1px 8px 8px #f4fbff41,inset -4px -5px 6px #fcaf6e8f,inset 0 0 35px 9px #0e2336cc;background:radial-gradient(ellipse 20% 5% at 58% 99%,#fff8dd,#ff924888 25%,transparent 75%),radial-gradient(ellipse 4% 19% at 98% 56%,#fff8,transparent),radial-gradient(ellipse 28% 5% at 63% 3%,#ffffffb5,transparent)}
+.gem u{position:absolute;inset:4% 10% 16% 5%;border-top:6px solid #bfdfff82;border-radius:50%;transform:rotate(-13deg);filter:blur(.8px);mask-image:linear-gradient(90deg,transparent 4%,black 14%,transparent 56%);z-index:4}
+.memory{width:min(86%,36svh);margin:18px auto 23px}
+.memory .gem{animation:float 7s ease-in-out infinite alternate}
+@keyframes float{to{transform:translateY(4px);border-radius:47% 53% 56% 44% / 50% 56% 44% 50%}}
+#stack{display:flex;align-items:center;justify-content:space-between;flex-direction:column;touch-action:none;user-select:none;-webkit-user-select:none;position:relative;gap:1.8svh;margin:4px auto;cursor:grab;width:100%}
+#stack .gem{width:min(100%,42svh);transition:transform .27s}
+#stack .sat{width:min(34%,13.4svh);aspect-ratio:1.25;filter:blur(1.7px);opacity:.76;animation:none;border-radius:54% 46% 48% 52% / 51% 52% 48% 49%}
+#stack .sat:last-child{width:min(30%,11.6svh)}
+#stack .main{animation:float 5s ease-in-out alternate infinite}
+#stack .main img{animation:resolve .34s ease-out}
+@keyframes resolve{from{opacity:.4}}
+.choices article{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;flex:1;padding:2px 0}
+.choices h2{margin:7px auto 12px;font-size:clamp(24px,7.9vw,38px);font-weight:560}
+.choices h2.long{font-size:clamp(21px,5.9vw,28px)}
+.choices h3{margin:13px auto 6px;font-size:clamp(23px,6.65vw,32px);max-width:98%}
+.choices h3.long{font-size:21px}
+.choices .cta{margin:12px auto 0}
+.choices #hint{font-size:15px}
+.choices .muted{color:white;font-size:16px}
+#stack+.cap{min-height:3em}
+body:has(.choices) footer{display:none}
+#controls{width:100%}
+#controls .row{justify-content:center}
+#controls .row button{font-size:14px}
+#controls .row button:nth-child(2){font-size:17px}
+#controls .row button:first-child,#controls .row button:last-child{flex:1}
+#controls .row button:first-child{text-align:left}#controls .row button:last-child{text-align:right}
+#question .gem{max-height:19svh}
+#question h2{font-size:clamp(23px,6.45vw,32px);line-height:1.15}
+#question .row{margin:auto 3%}
+#port{width:min(100%,39svh);aspect-ratio:852/1440;margin:auto;position:relative;border-radius:40%;overflow:hidden;background:center /cover url(/sky);touch-action:none;box-shadow:0 0 40px #0a1626a8}
+#port canvas{width:100%;height:100%;display:block;transition:opacity .6s}
+#port.clear canvas{opacity:0}
+@media(max-height:740px){.choices h2{font-size:24px}.choices h2.long{font-size:20px}.choices h3{font-size:21px}#stack .gem{max-width:39svh}#stack{gap:1.2svh}.cta{font-size:19px;padding:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.gem img[src="/shot2"]{object-position:center 21%}
+#port{width:min(97%,35svh)}
+#port canvas{opacity:.68}
+#port.clear canvas{opacity:0}
+.choices h2{text-wrap:pretty;letter-spacing:-.037em}
+#scene{background-image:linear-gradient(#071a2c08,#11253d00 58%,#081d3460),url(/cover)}
+.gem:before{box-shadow:inset 1px 1px 2px #eaf5ff,inset 2px 4px 3px #142038a1,inset 1px 8px 8px #f4fbff41,inset -4px -5px 6px #fcaf6e8f,inset 0 0 25px 6px #0e233688}
+@media(max-width:353px){#controls .row button{font-size:12px;padding-inline:0;white-space:nowrap}#controls .row button:nth-child(2){font-size:15px}}
+@media(max-height:700px){#port{width:min(90%,31svh)}}
+.choices h2{max-width:100%;font-size:clamp(23px,7.65vw,38px)}
+#count{font-variant-numeric:tabular-nums}
 </style>
-<div id=scene></div><div id=frame><header><b>Не вслух<i>.</i></b><button aria-label="Музыка" id=sound><span></span><span></span><span></span><span></span><span></span></button></header>
+<div id=scene></div><div id=frame><header><button aria-label="Музыка" title="Музыка" id=sound><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></button><div id=count></div></header>
 <main id=v class=low></main><div role=status id=msg></div>
 <footer><span id=signal>Подготовка к полёту…</span><button id=help>Как играть?</button></footer></div>
 <dialog id=info><h3>Перед вылетом</h3><p>Открой личную ссылку в обычной вкладке Safari или Chrome. Войди и дождись «Готово к полёту». Включи авиарежим и перезагрузи эту вкладку для проверки. Не очищай данные сайта и не меняй браузер.</p><p>Черновики сохраняются на устройстве. После завершения нажми «Запечатать». Когда появится интернет, открой игру снова. Для финала нужны оба игрока.</p><p>Береги ссылку. Ответы хранятся на устройстве и после отправки до 72 часов на сервере. Никому не передавай телефон с открытой игрой.</p><label>Громкость<input id=vol type=range min=0 max=1 step=.05 value=.45></label><button class=cta onclick="info.close()">Понятно</button></dialog>
@@ -52,15 +109,26 @@ async function offline(){
 try{
  await navigator.serviceWorker.register('/sw.js').catch(async()=>{if(!await navigator.serviceWorker.getRegistration())throw Error()})
  await navigator.serviceWorker.ready
- let cache=await caches.open('air-v1')
- for(let url of ['/','/cover','/song','/app.webmanifest','/icon.png','/mcyrillic','/mlatin','/ccyrillic','/clatin'])if(!await cache.match(url))throw Error()
+ let cache=await caches.open('dew-01')
+ for(let url of ['/','/cover','/song','/app.webmanifest','/icon.png','/mcyrillic','/mlatin','/sky','/shot0','/shot1','/shot2','/shot3','/shot4','/shot5','/shot6','/shot7','/shot8','/shot9'])if(!await cache.match(url))throw Error()
  song.src=URL.createObjectURL(await (await cache.match('/song')).blob())
  if(!navigator.serviceWorker.controller)await new Promise(r=>{if(navigator.serviceWorker.controller)r();else navigator.serviceWorker.addEventListener('controllerchange',r,{once:true})})
  ready=true;status()
 }catch{signal.textContent='Нет офлайн-копии · обнови с сетью'}}
 offline()
 function entry(){
-render('<small>Личный рейс　 /　 01 января</small><h1>Не вслух<i>.</i></h1>'+(who?(guest?'<p>Кодовое слово — твой ник в Telegram</p><input autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Твой ник" id=code>':'<p>Твоё личное приглашение</p>')+btn('Открыть','enter'):'<p>Для входа открой личную ссылку.</p>'),true)
+render('<div id=port><canvas width=426 height=720></canvas></div>'+(who?(guest?'<p>Кодовое слово — твой ник в Telegram</p><input autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Твой ник" id=code>':'<p>Твоё личное приглашение</p>')+btn('Открыть','enter'):'<p>Для входа открой личную ссылку.</p>'),true)
+let port=$('#port'),can=$('canvas'),ct=can.getContext('2d')
+ct.fillStyle='rgba(179,198,216,.7)';ct.fillRect(0,125,426,360);can.style.maskImage='linear-gradient(transparent 18%,black 29%,black 54%,transparent 67%)'
+ct.globalCompositeOperation='destination-out'
+let down=false
+function wipe(e){let r=can.getBoundingClientRect();ct.beginPath();ct.arc((e.clientX-r.left)*426/r.width,(e.clientY-r.top)*720/r.height,61,0,Math.PI*2);ct.fill()}
+can.onpointerdown=e=>{can.setPointerCapture(e.pointerId);down=true;wipe(e)}
+can.onpointermove=e=>{if(down)wipe(e)}
+can.onpointerup=()=>{down=false;port.classList.add('clear')}
+if(!guest||pack)port.classList.add('clear')
+else{let t=document.createElement('small');t.textContent='Проведи пальцем по стеклу';port.after(t);can.addEventListener('pointerup',()=>t.textContent='')}
+if($('#code'))$('#code').onkeydown=e=>{if(e.key==='Enter')$('[data-go=enter]').click()}
 V.onclick=async e=>{
 let el=e.target.closest('button');if(!el)return
 el.disabled=true;msg.textContent='Открываю…'
